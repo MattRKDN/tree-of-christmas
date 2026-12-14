@@ -277,7 +277,11 @@ label.btn { display: grid; place-items: center; }
 .galFoot { margin-top: auto; }
 .viewBy { margin: 0; color: var(--gold); font: 700 30px/1.1 var(--display); overflow-wrap: anywhere; }
 .panel.viewing > :not(#viewPane) { display: none !important; }
-#postAsk { z-index: 4; border-radius: 22px; }
+.byBar { display: flex; align-items: center; gap: 8px; padding: 10px 10px 4px; }
+.byBar label { color: var(--mist); font: 800 12px var(--ui); letter-spacing: .09em; text-transform: uppercase; }
+.byBar .field { flex: 1; min-width: 0; height: 42px; }
+.byBar .btn { flex: none; height: 42px; padding: 0 14px; }
+.field.bad { border-color: var(--berry); }
 @media (max-width: 1000px) {
   .act.mini { width: 44px; padding: 0; justify-content: center; }
   .act.mini span { display: none; }
@@ -301,7 +305,7 @@ label.btn { display: grid; place-items: center; }
   .track, .thumb { transition: none; }
 }
 </style>
-
+<script>window.TREE_CLOUD={"url":"https://eoqeltdwipmqslykowio.supabase.co","key":"sb_publishable_T9Xsrt0fdN5nxRw90ISm7w_5rQt28tj","email":"family@tree-of-christmas.test"}</script>
 </head>
 <body>
 <div class="app">
@@ -376,7 +380,6 @@ label.btn { display: grid; place-items: center; }
             <button type="button" class="btn yes" id="picBtn">Save a picture</button>
             <button type="button" class="btn" id="expBtn">Save my tree to a file</button>
             <label class="btn pick">Open a saved tree<input type="file" class="over" id="openFile" accept=".json,application/json"></label>
-            <button type="button" class="btn" id="keepPost" hidden>Post to the gallery</button>
             <button type="button" class="btn" id="keepNo">Close</button>
             <p class="hint">Your tree also saves itself on this computer as you go.</p>
           </div>
@@ -396,6 +399,11 @@ label.btn { display: grid; place-items: center; }
     </div>
 
     <section class="panel" id="panel" aria-label="Decorating tools">
+      <form class="byBar" id="byForm" novalidate>
+        <label for="byInput">By</label>
+        <input class="field" id="byInput" type="text" maxlength="14" autocomplete="off" placeholder="Your name" aria-required="true">
+        <button type="submit" class="btn yes" id="sendBtn" hidden>Submit</button>
+      </form>
       <div class="modes">
         <button type="button" class="mode" data-k="mode" data-v="tree"><i>1</i>Tree</button>
         <button type="button" class="mode" data-k="mode" data-v="presents"><i>2</i>Presents</button>
@@ -435,7 +443,6 @@ label.btn { display: grid; place-items: center; }
       </div>
 
       <div class="pane" id="pane-tree" role="tabpanel" hidden>
-        <div class="grp"><h2><label for="byInput">Who made this tree?</label></h2><input class="field" id="byInput" type="text" maxlength="14" autocomplete="off" placeholder="Your name"></div>
         <div class="grp"><h2>Tree colour</h2><div class="row" id="trees"></div></div>
         <button type="button" class="switch" role="switch" id="snowSw" data-k="snow"><span class="track"><span class="thumb"></span></span>Snowy branches</button>
         <button type="button" class="switch" role="switch" id="swaySw" data-k="sway"><span class="track"><span class="thumb"></span></span>Sway in the breeze</button>
@@ -514,23 +521,13 @@ label.btn { display: grid; place-items: center; }
       <div class="galBar">
         <h2>Everyone's trees</h2>
         <div class="galActs">
-          <button type="button" class="btn yes" id="postBtn">Post my tree</button>
-          <button type="button" class="btn" id="galBack">Back to my tree</button>
+          <button type="button" class="btn yes" id="galBack">Add your tree</button>
         </div>
       </div>
       <p class="hint" id="galMsg" hidden></p>
       <div class="galGrid" id="galGrid"></div>
       <div class="galFoot"><button type="button" class="chip" id="lockBtn">Lock the app</button></div>
     </section>
-    <div class="ask" id="postAsk" hidden>
-      <form class="askBox" id="postForm">
-        <p><label for="postBy">Who made this tree?</label></p>
-        <input class="field" id="postBy" type="text" maxlength="14" autocomplete="off" placeholder="Your name">
-        <button type="submit" class="btn yes" id="postGo">Post it</button>
-        <button type="button" class="btn" id="postNo">Not now</button>
-        <p class="hint" id="postMsg" hidden></p>
-      </form>
-    </div>
   </main>
 </div>
 <div class="gate" id="gate" hidden>
@@ -1914,13 +1911,15 @@ label.btn { display: grid; place-items: center; }
   });
   $('#byInput').addEventListener('input', e => {
     S.by = e.target.value.slice(0, 14);
+    e.target.classList.remove('bad');
     after();
   });
 
   const CLOUD = window.TREE_CLOUD && window.TREE_CLOUD.url && window.TREE_CLOUD.key ? window.TREE_CLOUD : null;
   const SKEY = KEY + '-session', MKEY = KEY + '-posted';
   const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/;
-  const app = $('.app'), gate = $('#gate'), gal = $('#gal'), galGrid = $('#galGrid'), galMsg = $('#galMsg'), postAsk = $('#postAsk');
+  const app = $('.app'), gate = $('#gate'), gal = $('#gal'), galGrid = $('#galGrid'), galMsg = $('#galMsg');
+  let sending = false;
   const keepLocal = (k, v) => { try { localStorage.setItem(k, JSON.stringify(v)); } catch (e) {} };
   const note = text => {
     galMsg.textContent = text;
@@ -1938,7 +1937,6 @@ label.btn { display: grid; place-items: center; }
     try { localStorage.removeItem(SKEY); } catch (e) {}
     closeTree();
     gal.hidden = true;
-    postAsk.hidden = true;
     app.hidden = true;
     gate.hidden = false;
     $('#gateMsg').textContent = msg || '';
@@ -1950,6 +1948,7 @@ label.btn { display: grid; place-items: center; }
     gate.hidden = true;
     app.hidden = false;
     fitSnow();
+    openGallery();
   }
   async function grant(kind, body) {
     const res = await fetch(`${CLOUD.url}/auth/v1/token?grant_type=${kind}`, { method: 'POST', headers: { apikey: CLOUD.key, 'Content-Type': 'application/json' }, body: JSON.stringify(body) });
@@ -1995,7 +1994,7 @@ label.btn { display: grid; place-items: center; }
     note('Fetching the trees...');
     try {
       const rows = await api('trees?select=id,maker,thumb,created_at&order=created_at.desc&limit=60');
-      note(rows.length ? done || '' : 'No trees here yet. Post yours to be the first.');
+      note(rows.length ? done || '' : 'No trees here yet. Tap Add your tree to make the first one.');
       rows.forEach(r => {
         if (!UUID.test(r.id)) return;
         const b = document.createElement('button'), img = document.createElement('img'), name = document.createElement('span'), date = document.createElement('small');
@@ -2050,18 +2049,36 @@ label.btn { display: grid; place-items: center; }
       keepLocal(MKEY, mine.slice(-200));
     }
   }
-  function askPost() {
-    keep.hidden = true;
-    $('#postBy').value = S.by.trim();
-    $('#postMsg').hidden = true;
-    postAsk.hidden = false;
-    $('#postBy').focus();
+  async function sendTree() {
+    if (!CLOUD || sending || viewing) return;
+    const input = $('#byInput'), go = $('#sendBtn'), name = S.by.trim().slice(0, 14);
+    if (!name) {
+      gal.hidden = true;
+      input.classList.add('bad');
+      input.focus();
+      told('Write your name in the By box first.', true);
+      return;
+    }
+    sending = true;
+    go.disabled = true;
+    go.textContent = 'Sending';
+    try {
+      await postTree(name);
+      chime('magic');
+      openGallery('Your tree is in the gallery.');
+    } catch (e) {
+      if (sess) told('It could not be sent. Check the internet and try again.', true);
+    }
+    sending = false;
+    go.disabled = false;
+    go.textContent = 'Submit';
   }
+  $('#byForm').addEventListener('submit', e => {
+    e.preventDefault();
+    sendTree();
+  });
   $('#galBtn').addEventListener('click', () => openGallery());
   $('#galBack').addEventListener('click', () => { gal.hidden = true; });
-  $('#postBtn').addEventListener('click', askPost);
-  $('#keepPost').addEventListener('click', askPost);
-  $('#postNo').addEventListener('click', () => { postAsk.hidden = true; });
   $('#lockBtn').addEventListener('click', () => lockUp(''));
   $('#viewBack').addEventListener('click', () => openGallery());
   $('#viewMine').addEventListener('click', closeTree);
@@ -2082,26 +2099,6 @@ label.btn { display: grid; place-items: center; }
       if (sess) told('That could not be taken out. Try again.', true);
     }
   });
-  $('#postForm').addEventListener('submit', async e => {
-    e.preventDefault();
-    const name = $('#postBy').value.trim().slice(0, 14), go = $('#postGo'), msg = $('#postMsg');
-    if (!name) {
-      $('#postBy').focus();
-      return;
-    }
-    go.disabled = true;
-    msg.textContent = 'Posting your tree...';
-    msg.hidden = false;
-    try {
-      await postTree(name);
-      postAsk.hidden = true;
-      chime('magic');
-      openGallery('Your tree is in the gallery.');
-    } catch (err) {
-      msg.textContent = 'It could not be posted. Check the internet and try again.';
-    }
-    go.disabled = false;
-  });
   $('#gateForm').addEventListener('submit', async e => {
     e.preventDefault();
     const pass = $('#gatePass').value, go = $('#gateGo'), msg = $('#gateMsg');
@@ -2121,7 +2118,7 @@ label.btn { display: grid; place-items: center; }
     if (!CLOUD) return;
     app.classList.add('cloud');
     $('#galBtn').hidden = false;
-    $('#keepPost').hidden = false;
+    $('#sendBtn').hidden = false;
     try {
       sess = JSON.parse(localStorage.getItem(SKEY));
       mine = (JSON.parse(localStorage.getItem(MKEY)) || []).filter(m => UUID.test(m));
