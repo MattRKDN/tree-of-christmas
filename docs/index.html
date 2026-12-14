@@ -1,0 +1,1903 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="description" content="Design your own Christmas tree, wrap presents and build a toy train to go round it.">
+<meta name="theme-color" content="#131739">
+<title>Tree of Christmas</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Mountains+of+Christmas:wght@700&family=Nunito:wght@600;800&display=swap">
+<style>
+:root {
+  color-scheme: dark;
+  --night: #131739;
+  --dusk: #2a2f78;
+  --panel: #1e2350;
+  --raise: #2b316a;
+  --line: #3d4488;
+  --snow: #f5f7ff;
+  --mist: #b9c0ea;
+  --gold: #f8c64f;
+  --berry: #e2435a;
+  --veil: rgba(19, 23, 57, .78);
+  --photo: #fffdf6;
+  --display: 'Mountains of Christmas', 'Comic Sans MS', 'Segoe Print', cursive;
+  --ui: 'Nunito', 'Segoe UI', system-ui, sans-serif;
+}
+* { box-sizing: border-box; }
+[hidden] { display: none !important; }
+html, body { height: 100%; }
+body {
+  margin: 0;
+  overflow: hidden;
+  background: radial-gradient(900px 520px at 18% -12%, var(--dusk) 0%, transparent 65%), var(--night);
+  color: var(--snow);
+  font: 600 16px/1.35 var(--ui);
+}
+button { font: inherit; color: inherit; -webkit-tap-highlight-color: transparent; }
+button:focus-visible { outline: 3px solid var(--snow); outline-offset: 2px; }
+
+.app {
+  height: 100%;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  padding-block: 12px;
+  padding-left: max(16px, env(safe-area-inset-left, 0px));
+  padding-right: max(16px, env(safe-area-inset-right, 0px));
+}
+.bar { display: flex; align-items: center; justify-content: space-between; gap: 10px; }
+.bar h1 {
+  margin: 0;
+  min-width: 0;
+  white-space: nowrap;
+  font: 700 clamp(22px, 5.8vw, 40px)/1 var(--display);
+  letter-spacing: .01em;
+}
+.bar h1 em { font-style: normal; color: var(--gold); }
+.acts { display: flex; gap: 8px; flex: none; }
+.act {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  height: 44px;
+  padding: 0 16px;
+  border: 0;
+  border-radius: 999px;
+  background: var(--raise);
+  font: 800 15px var(--ui);
+  cursor: pointer;
+}
+.act svg { width: 22px; height: 22px; flex: none; fill: none; stroke: currentColor; stroke-width: 2.2; stroke-linecap: round; stroke-linejoin: round; }
+.act svg .solid { fill: currentColor; stroke: none; }
+.act:disabled { opacity: .4; cursor: default; }
+.act-magic { background: var(--berry); }
+#soundBtn[aria-pressed="true"] .off, #soundBtn[aria-pressed="false"] .on { display: none; }
+
+.work {
+  flex: 1;
+  min-height: 0;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) clamp(300px, 34vw, 400px);
+  gap: 16px;
+}
+.stageWrap { container-type: size; display: grid; place-items: center; min-width: 0; min-height: 0; }
+.stage {
+  position: relative;
+  width: min(calc(100cqw - 20px), calc((100cqh - 20px) * .75));
+  aspect-ratio: 3 / 4;
+  overflow: hidden;
+  border-radius: 50% 50% 22px 22px / 37.5% 37.5% 22px 22px;
+  background: var(--night);
+  box-shadow: 0 0 0 3px var(--gold), 0 0 0 9px var(--raise), 0 18px 40px rgba(0, 0, 0, .45);
+  user-select: none;
+  -webkit-user-select: none;
+  -webkit-touch-callout: none;
+}
+#scene { display: block; width: 100%; height: 100%; touch-action: none; cursor: pointer; }
+#scene .item { cursor: grab; }
+#snow { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; }
+.bulb { animation: twinkle 2.4s ease-in-out infinite; }
+.still .bulb { animation: none; }
+@keyframes twinkle { 0%, 100% { opacity: 1; } 50% { opacity: .3; } }
+#swayG { transform-origin: 300px 722px; animation: sway 5.5s ease-in-out infinite alternate; }
+.nosway #swayG { animation: none; }
+@keyframes sway { from { transform: rotate(-1deg); } to { transform: rotate(1deg); } }
+.fly { animation: flyFar 32s linear 2s infinite backwards; }
+.fly.win { animation-name: flyWin; }
+@keyframes flyFar {
+  0% { transform: translate(-150px, 300px) rotate(-12.8deg) scale(1.05); }
+  40%, 100% { transform: translate(770px, 91px) rotate(-12.8deg) scale(1.05); }
+}
+@keyframes flyWin {
+  0% { transform: translate(30px, 292px) rotate(-14deg) scale(.3); }
+  30%, 100% { transform: translate(240px, 240px) rotate(-14deg) scale(.3); }
+}
+.bob { animation: bob 2.4s ease-in-out infinite alternate; }
+@keyframes bob { from { transform: translateY(-5px); } to { transform: translateY(5px); } }
+.top-glow .halo { animation: halo 1.8s ease-in-out infinite alternate; }
+@keyframes halo { from { transform: scale(.75); opacity: .45; } to { transform: scale(1.25); opacity: 1; } }
+.top-spin .topper { animation: spin 6s linear infinite; }
+@keyframes spin { to { transform: rotate(360deg); } }
+.top-twirl .topper { animation: twirl 2.8s ease-in-out infinite; }
+@keyframes twirl { 0%, 100% { transform: scaleX(1); } 50% { transform: scaleX(-1); } }
+.top-rock .topper { transform-origin: 0 34px; animation: rock 1.6s ease-in-out infinite alternate; }
+@keyframes rock { from { transform: rotate(-12deg); } to { transform: rotate(12deg); } }
+.top-hop .topper { animation: hop .7s ease-in-out infinite alternate; }
+@keyframes hop { from { transform: translateY(0); } to { transform: translateY(-14px); } }
+.flake { animation: fall 7s linear infinite; }
+@keyframes fall { to { transform: translateY(192px); } }
+.spark { animation: spark 1.7s ease-in-out infinite; }
+@keyframes spark { 0%, 100% { transform: scale(0); opacity: 0; } 50% { transform: scale(1); opacity: 1; } }
+
+.tip {
+  position: absolute;
+  left: 50%;
+  bottom: 14px;
+  transform: translateX(-50%);
+  max-width: calc(100% - 24px);
+  padding: 8px 14px;
+  border-radius: 999px;
+  background: var(--veil);
+  font: 800 13px var(--ui);
+  text-align: center;
+  pointer-events: none;
+}
+.tip.hot { background: var(--berry); }
+.tip.up { bottom: auto; top: 18%; max-width: 62%; }
+.ask { position: absolute; inset: 0; display: grid; place-items: center; padding: 20px; background: var(--veil); }
+.askBox { display: flex; flex-direction: column; gap: 10px; max-width: 250px; padding: 18px; border-radius: 20px; background: var(--panel); text-align: center; }
+.askBox p { margin: 0 0 4px; font: 800 17px/1.3 var(--ui); text-wrap: balance; }
+.btn { height: 46px; padding: 0 18px; border: 0; border-radius: 999px; background: var(--raise); font: 800 15px var(--ui); cursor: pointer; }
+.btn.yes { background: var(--berry); }
+
+.panel { display: flex; flex-direction: column; min-width: 0; min-height: 0; overflow: hidden; border-radius: 22px; background: var(--panel); }
+.cam .askBox { width: 100%; max-width: 236px; padding: 12px; }
+.shot { position: relative; aspect-ratio: 1; overflow: hidden; border: 8px solid var(--photo); border-bottom-width: 24px; border-radius: 4px; background: var(--night); }
+.shot video { display: block; width: 100%; height: 100%; object-fit: cover; transform: scaleX(-1); }
+.count { position: absolute; inset: 0; display: grid; place-items: center; font: 700 84px/1 var(--display); color: var(--snow); text-shadow: 0 2px 12px var(--night); }
+.camRow { display: flex; flex-wrap: wrap; gap: 8px; }
+.camRow .btn { white-space: nowrap; }
+.camRow .yes { flex: 1; }
+label.btn { display: grid; place-items: center; }
+.btn:disabled { opacity: .5; }
+.chip .ic { width: 20px; height: 20px; fill: currentColor; }
+.pick { position: relative; overflow: hidden; cursor: pointer; }
+.pick:focus-within { outline: 3px solid var(--snow); outline-offset: 2px; }
+.over { position: absolute; inset: 0; width: 100%; height: 100%; opacity: 0; font-size: 0; cursor: pointer; }
+.modes { display: grid; grid-template-columns: repeat(3, 1fr); gap: 5px; padding: 8px 8px 2px; }
+.mode {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 5px;
+  min-height: 42px;
+  padding: 0 4px;
+  border: 2px solid var(--line);
+  border-radius: 999px;
+  background: none;
+  color: var(--mist);
+  font: 800 13px var(--ui);
+  white-space: nowrap;
+  cursor: pointer;
+}
+.mode i { display: grid; place-items: center; flex: none; width: 20px; height: 20px; border-radius: 50%; background: var(--line); color: var(--snow); font-style: normal; font-size: 11px; }
+.st:disabled, .chip:disabled { opacity: .45; cursor: default; }
+.tray.wide { grid-template-columns: repeat(3, 1fr); }
+.tray.wide .st { aspect-ratio: 4 / 3; }
+.go .wheel { animation: spin var(--wt, .4s) linear infinite; }
+#shopG [data-car] { cursor: pointer; }
+.mode[aria-pressed="true"] { border-color: var(--gold); background: var(--gold); color: var(--night); }
+.mode[aria-pressed="true"] i { background: var(--night); color: var(--gold); }
+.wact { display: flex; gap: 8px; padding: 10px 14px 14px; border-top: 2px solid var(--night); }
+.wact .yes { flex: 1; }
+.field { width: 100%; height: 46px; padding: 0 14px; border: 2px solid var(--line); border-radius: 14px; background: var(--night); color: var(--snow); font: 800 16px var(--ui); }
+.field::placeholder { color: var(--mist); opacity: .7; }
+.field:focus-visible { outline: 3px solid var(--snow); outline-offset: 2px; }
+.grp h2 label { cursor: pointer; }
+.st.pat svg { border-radius: 10px; }
+.pop { animation: pop .5s cubic-bezier(.3, 1.5, .5, 1); }
+@keyframes pop { from { transform: scale(.6); opacity: .3; } to { transform: scale(1); opacity: 1; } }
+.burst { transform: scale(0); animation: burst .9s ease-out forwards; }
+@keyframes burst { 0% { transform: scale(0); opacity: 1; } 60% { transform: scale(1.2); opacity: 1; } 100% { transform: scale(.6); opacity: 0; } }
+.tabs { display: grid; grid-auto-flow: column; grid-auto-columns: 1fr; gap: 4px; padding: 6px; border-bottom: 2px solid var(--night); }
+.tab {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 2px;
+  padding: 8px 2px 6px;
+  border: 0;
+  border-radius: 14px;
+  background: none;
+  color: var(--mist);
+  font: 800 13px var(--ui);
+  cursor: pointer;
+}
+.tab svg { width: 24px; height: 24px; fill: currentColor; }
+.tab[aria-selected="true"] { background: var(--raise); color: var(--gold); }
+.pane { flex: 1; min-height: 0; overflow-y: auto; display: flex; flex-direction: column; gap: 16px; padding: 14px 14px 18px; }
+.grp { display: flex; flex-direction: column; gap: 8px; }
+.grp h2 { margin: 0; color: var(--mist); font: 800 12px var(--ui); letter-spacing: .09em; text-transform: uppercase; }
+.row { display: flex; flex-wrap: wrap; gap: 8px; }
+.hint { margin: 0; color: var(--mist); font: 600 14px/1.4 var(--ui); }
+.sw { width: 40px; height: 40px; padding: 0; border: 3px solid var(--panel); border-radius: 50%; background: var(--c); box-shadow: 0 0 0 2px var(--line); cursor: pointer; }
+.sw[aria-pressed="true"] { box-shadow: 0 0 0 3px var(--gold); }
+.chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 42px;
+  padding: 0 14px;
+  border: 2px solid transparent;
+  border-radius: 999px;
+  background: var(--raise);
+  font: 800 14px var(--ui);
+  cursor: pointer;
+}
+.chip[aria-pressed="true"] { border-color: var(--gold); color: var(--gold); }
+.dots { display: inline-flex; gap: 3px; }
+.dots i { width: 10px; height: 10px; border-radius: 50%; background: var(--c); }
+.size i { width: var(--d); height: var(--d); border-radius: 50%; background: currentColor; }
+.tray { display: grid; grid-template-columns: repeat(auto-fill, minmax(58px, 1fr)); gap: 8px; }
+.st { display: grid; place-items: center; aspect-ratio: 1; padding: 6px; border: 2px solid transparent; border-radius: 16px; background: var(--raise); cursor: pointer; }
+.st svg { display: block; width: 100%; height: 100%; }
+.st[aria-pressed="true"] { border-color: var(--gold); background: var(--line); }
+.toppers .st { width: 60px; }
+.switch { display: flex; align-items: center; gap: 12px; padding: 4px 0; border: 0; background: none; font: 800 15px var(--ui); text-align: left; cursor: pointer; }
+.switch:disabled { opacity: .45; cursor: default; }
+.track { position: relative; flex: none; width: 52px; height: 30px; border-radius: 999px; background: var(--line); transition: background .15s; }
+.thumb { position: absolute; top: 4px; left: 4px; width: 22px; height: 22px; border-radius: 50%; background: var(--snow); transition: transform .15s; }
+.switch[aria-checked="true"] .track { background: var(--gold); }
+.switch[aria-checked="true"] .thumb { transform: translateX(22px); background: var(--night); }
+.scenes { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
+.sc { display: flex; flex-direction: column; gap: 6px; padding: 0; border: 0; background: none; font: 800 13px var(--ui); cursor: pointer; }
+.sc b { display: block; aspect-ratio: 4 / 3; border: 3px solid var(--raise); border-radius: 14px; background: var(--g); }
+.sc[aria-pressed="true"] { color: var(--gold); }
+.sc[aria-pressed="true"] b { border-color: var(--gold); }
+
+.askBox .hint { font: 600 13px/1.4 var(--ui); margin: 2px 0 0; }
+@media (max-width: 1000px) {
+  .act.mini { width: 44px; padding: 0; justify-content: center; }
+  .act.mini span { display: none; }
+}
+@media (max-width: 760px) {
+  .work { grid-template-columns: minmax(0, 1fr); grid-template-rows: minmax(0, 1.25fr) minmax(0, 1fr); gap: 12px; }
+  .act { width: 44px; padding: 0; justify-content: center; }
+  .act span { display: none; }
+}
+@media (max-width: 480px) {
+  .bar h1 { font-size: 19px; }
+  .acts { gap: 4px; }
+  .act, .act.mini { width: 36px; height: 36px; }
+  .tab { font-size: 12px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .bulb, .bob, #swayG, .halo, .topper, .spark, .pop, .burst, .wheel { animation: none !important; }
+  .fly { animation: none; transform: translate(110px, 250px) rotate(-12.8deg) scale(1.05); }
+  .fly.win { transform: translate(90px, 278px) rotate(-14deg) scale(.3); }
+  .track, .thumb { transition: none; }
+}
+</style>
+</head>
+<body>
+<div class="app">
+  <header class="bar">
+    <h1>Tree <em>of</em> Christmas</h1>
+    <div class="acts">
+      <button type="button" class="act mini" id="undoBtn" aria-label="Undo">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8.5 6.5 4 11l4.5 4.5"/><path d="M4 11h10a5.5 5.5 0 0 1 0 11h-3"/></svg><span>Undo</span>
+      </button>
+      <button type="button" class="act act-magic" id="magicBtn" aria-label="Surprise me">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path class="solid" d="M10 3l1.8 4.7 4.7 1.8-4.7 1.8L10 16l-1.8-4.7L3.5 9.500l4.700-1.8z"/><path class="solid" d="M18.5 14l.9 2.100 2.100.9-2.100.9-.9 2.100-.9-2.100-2.100-.9 2.100-.9z"/></svg><span>Surprise me</span>
+      </button>
+      <button type="button" class="act" id="resetBtn" aria-label="Start again">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 12a8 8 0 1 1-2.600-5.900"/><path d="M20 4v5h-5"/></svg><span>Start again</span>
+      </button>
+      <button type="button" class="act" id="saveBtn" aria-label="Save">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 4v11"/><path d="M7.5 10.5 12 15l4.5-4.5"/><path d="M5 19.5h14"/></svg><span>Save</span>
+      </button>
+      <button type="button" class="act mini" id="soundBtn" aria-label="Sound" aria-pressed="true">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9.500h3.500L12 6v12l-4.500-3.500H4z"/><g class="on"><path d="M15.500 9a4.500 4.500 0 0 1 0 6"/><path d="M18 6.500a8 8 0 0 1 0 11"/></g><path class="off" d="M16 9.500l5 5m0-5l-5 5"/></svg><span>Sound</span>
+      </button>
+    </div>
+  </header>
+
+  <main class="work">
+    <div class="stageWrap">
+      <div class="stage" id="stage">
+        <svg id="scene" viewBox="0 0 600 800" role="img" aria-label="Your Christmas tree">
+          <defs>
+            <linearGradient id="gNight" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#10153f"/><stop offset=".55" stop-color="#2a2f78"/><stop offset="1" stop-color="#6a5a9e"/></linearGradient>
+            <linearGradient id="gAurora" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#051226"/><stop offset=".6" stop-color="#0c3346"/><stop offset="1" stop-color="#1d5f63"/></linearGradient>
+            <linearGradient id="gRibbonA" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#5dffb0" stop-opacity=".95"/><stop offset="1" stop-color="#5dffb0" stop-opacity="0"/></linearGradient>
+            <linearGradient id="gRibbonB" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#b58cff" stop-opacity=".9"/><stop offset="1" stop-color="#b58cff" stop-opacity="0"/></linearGradient>
+            <radialGradient id="gGlow"><stop offset="0" stop-color="#fff3b0" stop-opacity=".8"/><stop offset="1" stop-color="#fff3b0" stop-opacity="0"/></radialGradient>
+            <filter id="fBlur" x="-20%" y="-20%" width="140%" height="140%"><feGaussianBlur stdDeviation="10"/></filter>
+            <pattern id="pWall" width="48" height="48" patternUnits="userSpaceOnUse"><rect width="48" height="48" fill="#6b3550"/><rect width="24" height="48" fill="#733a57"/></pattern>
+            <clipPath id="cpWin"><rect x="72" y="162" width="122" height="176" rx="4"/></clipPath>
+          </defs>
+          <g id="treeScene">
+            <g id="bgG"></g>
+            <g id="santaG"></g>
+            <g id="railG"></g>
+            <g id="trainBackG" class="go"></g>
+            <g id="swayG">
+              <g id="treeG"></g>
+              <g id="stringsG"></g>
+              <g id="topperG"></g>
+              <g id="hungG"></g>
+            </g>
+            <g id="itemsG"></g>
+            <g id="trainFrontG" class="go"></g>
+          </g>
+          <g id="wrapG" style="display:none"></g>
+          <g id="shopG" style="display:none"></g>
+        </svg>
+        <canvas id="snow"></canvas>
+        <div class="tip" id="tip" hidden></div>
+        <div class="ask" id="ask" hidden>
+          <div class="askBox">
+            <p>Take everything off the tree?</p>
+            <button type="button" class="btn yes" id="askYes">Yes, start again</button>
+            <button type="button" class="btn" id="askNo">Keep decorating</button>
+          </div>
+        </div>
+        <div class="ask" id="keep" hidden>
+          <div class="askBox">
+            <p>Keep your tree</p>
+            <button type="button" class="btn yes" id="picBtn">Save a picture</button>
+            <button type="button" class="btn" id="expBtn">Save my tree to a file</button>
+            <label class="btn pick">Open a saved tree<input type="file" class="over" id="openFile" accept=".json,application/json"></label>
+            <button type="button" class="btn" id="keepNo">Close</button>
+            <p class="hint">Your tree also saves itself on this computer as you go.</p>
+          </div>
+        </div>
+        <div class="ask cam" id="cam" hidden>
+          <div class="askBox">
+            <div class="shot" id="camShot"><video id="camVideo" playsinline muted></video><span class="count" id="camCount" hidden></span></div>
+            <p id="camMsg" hidden>The camera is blocked here. Choose a photo, or drag one onto the picture.</p>
+            <div class="camRow">
+              <button type="button" class="btn yes" id="camSnap">Take photo</button>
+              <label class="btn yes pick" id="camPick" hidden>Choose a photo<input type="file" class="over" id="photoFile2" accept="image/*"></label>
+              <button type="button" class="btn" id="camCancel">Cancel</button>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <section class="panel" id="panel" aria-label="Decorating tools">
+      <div class="modes">
+        <button type="button" class="mode" data-k="mode" data-v="tree"><i>1</i>Tree</button>
+        <button type="button" class="mode" data-k="mode" data-v="presents"><i>2</i>Presents</button>
+        <button type="button" class="mode" data-k="mode" data-v="train"><i>3</i>Train</button>
+      </div>
+      <div class="tabs" id="treeTabs" role="tablist">
+        <button type="button" class="tab" role="tab" data-k="tab" data-v="decorate"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="10" y="2.500" width="4" height="3.500" rx="1"/><circle cx="12" cy="14" r="7.500"/></svg>Decorate</button>
+        <button type="button" class="tab" role="tab" data-k="tab" data-v="tree"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2l5 7h-2.500l4.500 6.500h-5.500V21h-3v-5.500H5L9.500 9H7z"/></svg>Tree</button>
+        <button type="button" class="tab" role="tab" data-k="tab" data-v="top"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2.5l2.8 6 6.5.8-4.800 4.500 1.300 6.500L12 17.100l-5.800 3.200 1.300-6.500-4.800-4.500 6.500-.8z"/></svg>Top</button>
+        <button type="button" class="tab" role="tab" data-k="tab" data-v="lights"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="9.500" y="2.500" width="5" height="4.500" rx="1"/><ellipse cx="12" cy="14" rx="5.500" ry="7"/></svg>Lights</button>
+        <button type="button" class="tab" role="tab" data-k="tab" data-v="scene"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 3a9 9 0 1 0 6 13.500A7.500 7.500 0 0 1 15 3z"/></svg>Scene</button>
+      </div>
+      <div class="tabs" id="wrapTabs" role="tablist" hidden>
+        <button type="button" class="tab" role="tab" data-w="step" data-v="gift"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 9h18v4H3zM5 14h6v7H5zM13 14h6v7h-6zM12 9C10 5 5 5 6 8c.4 1.2 3 1.3 6 1zM12 9c2-4 7-4 6-1-.4 1.2-3 1.3-6 1z"/></svg>Present</button>
+        <button type="button" class="tab" role="tab" data-w="step" data-v="paper"><svg viewBox="0 0 24 24" aria-hidden="true"><path fill-rule="evenodd" d="M5 3h14a1 1 0 0 1 1 1v16a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V4a1 1 0 0 1 1-1zM7 7v2h2V7zM11 7v2h2V7zM15 7v2h2V7zM7 11v2h2v-2zM11 11v2h2v-2zM15 11v2h2v-2zM7 15v2h2v-2zM11 15v2h2v-2zM15 15v2h2v-2z"/></svg>Paper</button>
+        <button type="button" class="tab" role="tab" data-w="step" data-v="bow"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 12C9 6 3 5 3 10s6 5 9 2zM12 12c3-6 9-7 9-2s-6 5-9 2zM11 13l-4 7 3-1 2-4zM13 13l4 7-3-1-2-4z"/></svg>Bow and tag</button>
+      </div>
+      <div class="tabs" id="trainTabs" role="tablist" hidden>
+        <button type="button" class="tab" role="tab" data-k="ttab" data-v="engine"><svg viewBox="0 0 24 24" aria-hidden="true"><path fill-rule="evenodd" d="M4 5h8a6 6 0 0 1 6 6v5H4zM6.5 7.5v4h5v-4zM7.5 21a2.5 2.5 0 1 0 0-5 2.5 2.5 0 0 0 0 5zM15 21a2.5 2.5 0 1 0 0-5 2.5 2.5 0 0 0 0 5z"/></svg>Engine</button>
+        <button type="button" class="tab" role="tab" data-k="ttab" data-v="cars"><svg viewBox="0 0 24 24" aria-hidden="true"><path fill-rule="evenodd" d="M3 6h18v10H3zM5.5 8.5v4h4v-4zM14.5 8.5v4h4v-4zM7.5 21a2.5 2.5 0 1 0 0-5 2.5 2.5 0 0 0 0 5zM16.5 21a2.5 2.5 0 1 0 0-5 2.5 2.5 0 0 0 0 5z"/></svg>Carriages</button>
+        <button type="button" class="tab" role="tab" data-k="ttab" data-v="track"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 3h2v18H7zM15 3h2v18h-2zM4 6h16v2H4zM4 11h16v2H4zM4 16h16v2H4z"/></svg>Track</button>
+      </div>
+
+      <div class="pane" id="pane-decorate" role="tabpanel">
+        <p class="hint">Pick a decoration, then tap the picture to hang it. Drag one to move it.</p>
+        <div class="grp"><h2>Decoration</h2><div class="tray" id="tray"></div></div>
+        <div class="grp"><h2>Colour</h2><div class="row" id="swatches"></div></div>
+        <div class="grp"><h2>Size</h2><div class="row" id="sizes"></div></div>
+        <div class="grp"><h2>Your photos</h2><div class="row"><button type="button" class="chip" id="photoBtn"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path fill-rule="evenodd" d="M9 4L7.5 6H5a2 2 0 0 0-2 2v9a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V8a2 2 0 0 0-2-2h-2.5L15 4zM12 9a4 4 0 1 1 0 8 4 4 0 0 1 0-8z"/></svg>Use the camera</button><label class="chip pick"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path fill-rule="evenodd" d="M5 4h14a2 2 0 0 1 2 2v12a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2zM5 16.5V18h14v-3l-4-4-5 5-2.5-2.5zM8.5 7.5a1.5 1.5 0 1 0 0 3 1.5 1.5 0 0 0 0-3z"/></svg>Choose a photo<input type="file" class="over" id="photoFile" accept="image/*"></label></div><p class="hint">You can also drag a photo onto the picture, or paste one.</p></div>
+      </div>
+
+      <div class="pane" id="pane-tree" role="tabpanel" hidden>
+        <div class="grp"><h2>Tree colour</h2><div class="row" id="trees"></div></div>
+        <button type="button" class="switch" role="switch" id="snowSw" data-k="snow"><span class="track"><span class="thumb"></span></span>Snowy branches</button>
+        <button type="button" class="switch" role="switch" id="swaySw" data-k="sway"><span class="track"><span class="thumb"></span></span>Sway in the breeze</button>
+      </div>
+
+      <div class="pane" id="pane-top" role="tabpanel" hidden>
+        <div class="grp"><h2>On top of the tree</h2><div class="row toppers" id="toppers"></div></div>
+        <div class="grp"><h2>Colour</h2><div class="row" id="topSwatches"></div></div>
+        <div class="grp"><h2>How it moves</h2><div class="row" id="topAnims"></div></div>
+      </div>
+
+      <div class="pane" id="pane-lights" role="tabpanel" hidden>
+        <div class="grp"><h2>Fairy lights</h2><div class="row" id="lights"></div></div>
+        <button type="button" class="switch" role="switch" id="twinkleSw" data-k="twinkle"><span class="track"><span class="thumb"></span></span>Twinkle</button>
+        <div class="grp"><h2>Beads</h2><div class="row" id="beads"></div></div>
+      </div>
+
+      <div class="pane" id="pane-scene" role="tabpanel" hidden>
+        <div class="grp"><h2>Where is your tree?</h2>
+          <div class="scenes">
+            <button type="button" class="sc" data-k="scene" data-v="night"><b style="--g:linear-gradient(#10153f,#6a5a9e 70%,#f4f7ff 70%)"></b>Snowy night</button>
+            <button type="button" class="sc" data-k="scene" data-v="aurora"><b style="--g:linear-gradient(#051226,#2fbf8f 55%,#0c3346 70%,#e9fbf8 70%)"></b>Northern lights</button>
+            <button type="button" class="sc" data-k="scene" data-v="room"><b style="--g:linear-gradient(#6b3550 68%,#a9713f 68%)"></b>Cosy room</button>
+          </div>
+        </div>
+        <button type="button" class="switch" role="switch" id="snowfallSw" data-k="snowfall"><span class="track"><span class="thumb"></span></span>Falling snow</button>
+        <button type="button" class="switch" role="switch" id="santaSw" data-k="santa"><span class="track"><span class="thumb"></span></span>Santa flying by</button>
+      </div>
+
+      <div class="pane" id="wp-gift" role="tabpanel" hidden>
+        <p class="hint">Pick something to wrap. Then choose its paper, ribbon and bow.</p>
+        <div class="grp"><h2>What is the present?</h2><div class="tray" id="objTray"></div></div>
+        <div class="grp"><h2>Size</h2><div class="row" id="wSizes"></div></div>
+      </div>
+      <div class="pane" id="wp-paper" role="tabpanel" hidden>
+        <div class="grp"><h2>Paper colour</h2><div class="row" id="paperSw"></div></div>
+        <div class="grp"><h2>Pattern</h2><div class="tray" id="patTray"></div></div>
+      </div>
+      <div class="pane" id="wp-bow" role="tabpanel" hidden>
+        <div class="grp"><h2>Ribbon colour</h2><div class="row" id="ribSw"></div></div>
+        <div class="grp"><h2>Bow</h2><div class="tray" id="bowTray"></div></div>
+        <div class="grp"><h2><label for="tagInput">Who is it for?</label></h2><input class="field" id="tagInput" type="text" maxlength="10" autocomplete="off" placeholder="Write a name"></div>
+      </div>
+      <div class="wact" id="wact" hidden>
+        <button type="button" class="btn yes" id="wrapBtn">Wrap it up</button>
+        <button type="button" class="btn yes" id="underBtn">Put it under the tree</button>
+        <button type="button" class="btn" id="peekBtn">Unwrap</button>
+      </div>
+
+      <div class="pane" id="tp-engine" role="tabpanel" hidden>
+        <p class="hint">Build a train to go round the bottom of your tree.</p>
+        <div class="grp"><h2>Engine</h2><div class="tray wide" id="engTray"></div></div>
+        <div class="grp"><h2>Engine colour</h2><div class="row" id="engSw"></div></div>
+        <div class="grp"><h2>Trim colour</h2><div class="row" id="trimSw"></div></div>
+        <button type="button" class="switch" role="switch" data-t="smoke"><span class="track"><span class="thumb"></span></span>Puffs of smoke</button>
+      </div>
+      <div class="pane" id="tp-cars" role="tabpanel" hidden>
+        <p class="hint">Pick a colour, then tap a carriage to add it. Tap one in the picture to take it off.</p>
+        <div class="grp"><h2>Colour</h2><div class="row" id="carSw"></div></div>
+        <div class="grp"><h2>Add a carriage</h2><div class="tray" id="carTray"></div></div>
+        <div class="row"><button type="button" class="chip" data-t="pop">Take the last one off</button></div>
+      </div>
+      <div class="pane" id="tp-track" role="tabpanel" hidden>
+        <div class="grp"><h2>Track</h2><div class="row" id="trackRow"></div></div>
+        <div class="grp"><h2>Speed</h2><div class="row" id="speedRow"></div></div>
+        <button type="button" class="switch" role="switch" data-t="toot"><span class="track"><span class="thumb"></span></span>Train sounds now and then</button>
+        <p class="hint">When the train is going round the tree, tap it to hear it toot.</p>
+      </div>
+      <div class="wact" id="tact" hidden>
+        <button type="button" class="btn yes" id="goBtn">Send it round the tree</button>
+        <button type="button" class="btn" id="parkBtn">Put it away</button>
+      </div>
+    </section>
+  </main>
+</div>
+
+<script>
+(() => {
+  const $ = s => document.querySelector(s);
+  const KEY = 'tree-of-christmas-v1';
+  const PKEY = KEY + '-photos';
+  const P = {};
+  let photosDirty = false;
+  const CX = 300;
+  const MAX = 150;
+  const BASE = 1.45;
+  const SIZES = [0.75, 1.1, 1.6];
+  const PSCALE = 0.8;
+  const BOOL = ['snow', 'twinkle', 'snowfall', 'sway', 'santa'];
+  const TIERS = [
+    { top: 110, bottom: 250, hw: 85, n: 4 },
+    { top: 178, bottom: 350, hw: 125, n: 5 },
+    { top: 258, bottom: 455, hw: 165, n: 6 },
+    { top: 350, bottom: 560, hw: 205, n: 7 },
+    { top: 446, bottom: 665, hw: 245, n: 8 }
+  ];
+  const TREES = {
+    pine: { n: 'Pine green', c: ['#46bd78', '#23905a', '#125636'] },
+    frost: { n: 'Frosty blue', c: ['#7fd9cf', '#3aa69c', '#1c6763'] },
+    snow: { n: 'Snow white', c: ['#ffffff', '#dfe8fb', '#9fb0dc'] },
+    candy: { n: 'Candy pink', c: ['#ffa6d0', '#f0619f', '#ad3269'] },
+    plum: { n: 'Purple', c: ['#b994ff', '#8457e0', '#4d2b99'] }
+  };
+  const COLORS = [
+    { n: 'Red', b: '#e5384f', d: '#a81f38', l: '#ff8696' },
+    { n: 'Gold', b: '#f6b93b', d: '#c7851a', l: '#ffe08a' },
+    { n: 'Green', b: '#2fb36d', d: '#1b7d49', l: '#8be3b0' },
+    { n: 'Blue', b: '#3d8bea', d: '#2460b3', l: '#9cc9ff' },
+    { n: 'Purple', b: '#9a5cf0', d: '#6a35bd', l: '#c9a8ff' },
+    { n: 'Pink', b: '#ff78b4', d: '#d14a88', l: '#ffc0dc' },
+    { n: 'Silver', b: '#dfe6f7', d: '#9aa6c9', l: '#ffffff' },
+    { n: 'Orange', b: '#ff8a3c', d: '#c95f1b', l: '#ffc194' }
+  ];
+  const LIGHTS = {
+    off: { n: 'Off', c: [] },
+    rainbow: { n: 'Rainbow', c: ['#ff5468', '#ffd24a', '#4fe08c', '#58b6ff', '#ff8ad0'] },
+    warm: { n: 'Warm glow', c: ['#ffe2a0'] },
+    icy: { n: 'Icy blue', c: ['#a8e6ff', '#ffffff'] },
+    holly: { n: 'Red and green', c: ['#ff5468', '#4fe08c'] }
+  };
+  const BEADS = {
+    none: { n: 'None', c: [] },
+    gold: { n: 'Gold', c: ['#f6c453'] },
+    red: { n: 'Red', c: ['#e5384f'] },
+    pearl: { n: 'Pearl', c: ['#f5f7ff'] }
+  };
+  const TOPPERS = {
+    none: { n: 'Nothing on top' },
+    star: { n: 'Star', s: 'star', c: 1 },
+    angel: { n: 'Angel', s: 'angel', c: 6 },
+    heart: { n: 'Heart', s: 'heart', c: 0 },
+    flake: { n: 'Snowflake', s: 'flake', c: 6 },
+    bow: { n: 'Bow', s: 'bow', c: 0 },
+    bell: { n: 'Bell', s: 'bell', c: 1 }
+  };
+  const TOPANIMS = { none: 'Still', glow: 'Glow', sparkle: 'Sparkle', spin: 'Spin', twirl: 'Twirl', rock: 'Wiggle', hop: 'Hop' };
+  const MAXCARS = 5;
+  const TRX = 236, TRY = 34, TCY = 746;
+  const SPEEDS = [0.26, 0.42, 0.66];
+  const WT = [0.62, 0.4, 0.26];
+  const TRACKS = {
+    wood: { n: 'Wooden', tie: ['#8a5a2e', '#8a5a2e'], rail: '#5a6190' },
+    gold: { n: 'Golden', tie: ['#7b4a2a', '#7b4a2a'], rail: '#e0a21e' },
+    candy: { n: 'Candy cane', tie: ['#e5384f', '#ffc7d0'], rail: '#b8203a' },
+    ice: { n: 'Icy', tie: ['#7fb7ff', '#7fb7ff'], rail: '#2460b3' }
+  };
+
+  const starPts = (ro, ri) => Array.from({ length: 10 }, (_, i) => {
+    const a = -Math.PI / 2 + i * Math.PI / 5, r = i % 2 ? ri : ro;
+    return (r * Math.cos(a)).toFixed(1) + ',' + (r * Math.sin(a)).toFixed(1);
+  }).join(' ');
+  const CAP = '<rect x="-5" y="-25" width="10" height="8" rx="2" fill="#e9c46a"/><circle cy="-28" r="3.2" fill="none" stroke="#e9c46a" stroke-width="1.8"/>';
+  const SHINE = '<ellipse cx="-7" cy="-8" rx="5" ry="3" fill="#fff" opacity=".65" transform="rotate(-32 -7 -8)"/>';
+  const ARMS = [0, 60, 120].map(a => `<g transform="rotate(${a})"><path d="M0,-20V20M-5,-15L0,-10L5,-15M-5,15L0,10L5,15"/></g>`).join('');
+  const NONE = '<circle r="19" fill="none" stroke="#b9c0ea" stroke-width="3" stroke-dasharray="5 6" stroke-linecap="round"/>';
+  const SHAPES = {
+    bauble: { n: 'Bauble', d: c => `${CAP}<circle r="18" fill="${c.b}"/><path d="M-18,0A18,18 0 0 0 18,0A20,14 0 0 1 -18,0Z" fill="${c.d}" opacity=".6"/>${SHINE}` },
+    stripe: { n: 'Stripy bauble', d: c => `${CAP}<circle r="18" fill="${c.b}"/><path d="M-16.6,-7Q0,-13 16.6,-7M-16.6,7Q0,1 16.6,7" fill="none" stroke="#fff" stroke-width="4.5"/><path d="M-17.9,0Q0,-6 17.9,0" fill="none" stroke="${c.l}" stroke-width="2.5"/>${SHINE}` },
+    drop: { n: 'Teardrop', d: c => `${CAP}<path d="M0,-18C5,-8 13,-2 13,7A13,13 0 0 1 -13,7C-13,-2 -5,-8 0,-18Z" fill="${c.b}"/><path d="M-13,7A13,13 0 0 0 13,7A15,10 0 0 1 -13,7Z" fill="${c.d}" opacity=".6"/><ellipse cx="-5" cy="2" rx="3" ry="4.5" fill="#fff" opacity=".6"/>` },
+    star: { n: 'Star', d: c => `<polygon points="${starPts(21, 9)}" fill="${c.b}" stroke="${c.d}" stroke-width="1.6" stroke-linejoin="round"/><polygon points="${starPts(10, 4.5)}" fill="${c.l}" opacity=".75"/>` },
+    heart: { n: 'Heart', d: c => `<path d="M0,17C-24,1 -21,-18 -10,-18C-4,-18 0,-13 0,-9C0,-13 4,-18 10,-18C21,-18 24,1 0,17Z" fill="${c.b}" stroke="${c.d}" stroke-width="1.6" stroke-linejoin="round"/><ellipse cx="-9" cy="-9" rx="4" ry="2.6" fill="#fff" opacity=".6" transform="rotate(-35 -9 -9)"/>` },
+    bell: { n: 'Bell', d: c => `<circle cy="-18" r="3.2" fill="none" stroke="${c.d}" stroke-width="2"/><circle cy="16" r="4.5" fill="${c.d}"/><path d="M0,-16C-10,-16 -12,-6 -13,3C-14,9 -18,11 -18,14L18,14C18,11 14,9 13,3C12,-6 10,-16 0,-16Z" fill="${c.b}"/><rect x="-18" y="10" width="36" height="5" rx="2.5" fill="${c.d}"/><ellipse cx="-6" cy="-6" rx="2.6" ry="5" fill="#fff" opacity=".55" transform="rotate(14 -6 -6)"/>` },
+    cane: { n: 'Candy cane', d: c => `<path d="M7,20V-8A9.5,9.5 0 0 0 -12,-8" fill="none" stroke="#fff" stroke-width="8.5" stroke-linecap="round"/><path d="M7,20V-8A9.5,9.5 0 0 0 -12,-8" fill="none" stroke="${c.b}" stroke-width="8.5" stroke-dasharray="5 6.5"/>` },
+    bow: { n: 'Bow', d: c => `<path d="M-2,2L-13,19L-6,16L-2,7ZM2,2L13,19L6,16L2,7Z" fill="${c.d}"/><path d="M0,0C-6,-13 -23,-16 -23,-3C-23,10 -6,9 0,0ZM0,0C6,-13 23,-16 23,-3C23,10 6,9 0,0Z" fill="${c.b}"/><rect x="-5.5" y="-6" width="11" height="12" rx="3.5" fill="${c.d}"/>` },
+    flake: { n: 'Snowflake', d: c => `<g fill="none" stroke="${c.b}" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round">${ARMS}</g>` },
+    sweet: { n: 'Sweet', d: c => `<path d="M-9,0L-22,-9V9ZM9,0L22,-9V9Z" fill="${c.l}"/><circle r="12" fill="${c.b}"/><path d="M-6,-2Q-1,-9 5,-4Q9,1 3,5Q-2,7 -3,2" fill="none" stroke="#fff" stroke-width="2.4" stroke-linecap="round"/>` },
+    ginger: { n: 'Gingerbread', d: c => `<g fill="none" stroke="#b9743c" stroke-linecap="round"><path d="M-14,-2H14" stroke-width="8"/><path d="M0,-3V7" stroke-width="13"/><path d="M-2,8L-8,19M2,8L8,19" stroke-width="8"/></g><circle cy="-13" r="8.5" fill="#b9743c"/><circle cx="-3" cy="-14.5" r="1.2" fill="#4a2a12"/><circle cx="3" cy="-14.5" r="1.2" fill="#4a2a12"/><path d="M-3,-10.5Q0,-8 3,-10.5" fill="none" stroke="#fff" stroke-width="1.3" stroke-linecap="round"/><circle cy="-1" r="1.9" fill="${c.b}"/><circle cy="5" r="1.9" fill="${c.b}"/><path d="M-15,-4.5V0.5M15,-4.5V0.5M-10.5,15.5L-6.5,18M10.5,15.5L6.5,18" fill="none" stroke="#fff" stroke-width="1.6" stroke-linecap="round"/>` },
+    angel: { n: 'Angel', d: c => `<path d="M-3,-5C-13,-18 -25,-11 -23,0C-22,7 -12,6 -4,2ZM3,-5C13,-18 25,-11 23,0C22,7 12,6 4,2Z" fill="#fff" stroke="${c.l}" stroke-width="1.2" stroke-linejoin="round"/><path d="M0,-9L-11,17Q0,22 11,17Z" fill="${c.b}" stroke="${c.b}" stroke-width="2" stroke-linejoin="round"/><path d="M-9.5,13Q0,17.5 9.5,13" fill="none" stroke="${c.l}" stroke-width="2" stroke-linecap="round"/><ellipse cy="-22" rx="6.5" ry="2.2" fill="none" stroke="#f6c453" stroke-width="1.8"/><circle cy="-13" r="6.5" fill="#f6cfa8"/><path d="M-6.5,-13A6.5,6.5 0 0 1 6.5,-13Q3,-16.5 0,-15.5Q-3,-16.5 -6.5,-13Z" fill="#8a5a2e"/><circle cx="-2.3" cy="-12" r=".9" fill="#4a2a12"/><circle cx="2.3" cy="-12" r=".9" fill="#4a2a12"/><path d="M-2,-9.8Q0,-8.3 2,-9.8" fill="none" stroke="#c0605a" stroke-width="1" stroke-linecap="round"/>` },
+    sock: { n: 'Stocking', d: c => `<path d="M-8,-16H9V3C9,9 5,12 -1,15C-9,19 -18,18 -18,10C-18,5 -12,4 -8,1Z" fill="${c.b}"/><path d="M-18,10C-18,6 -14,5 -11,3C-9,8 -11,14 -15,16C-17,15 -18,13 -18,10Z" fill="${c.d}"/><rect x="-11" y="-22" width="23" height="9" rx="4" fill="#fff"/>` },
+    gift: { n: 'Present', d: c => {
+      const r = c.n === 'Gold' ? '#e5384f' : '#f6c453';
+      return `<rect x="-17" y="-8" width="34" height="27" rx="3" fill="${c.b}"/><rect x="-17" y="-8" width="34" height="6" fill="${c.d}" opacity=".5"/><rect x="-20" y="-15" width="40" height="10" rx="3" fill="${c.b}"/><rect x="-4" y="-15" width="8" height="34" fill="${r}"/><path d="M0,-15C-4,-25 -15,-25 -13,-18C-12,-14 -4,-14 0,-15ZM0,-15C4,-25 15,-25 13,-18C12,-14 4,-14 0,-15Z" fill="${r}"/>`;
+    } }
+  };
+  const STRAIGHT = ['bauble', 'stripe', 'drop', 'gift'];
+
+  const fresh = () => ({
+    tree: 'pine', snow: false, topper: 'star', topColor: 1, topAnim: 'glow', lights: 'rainbow', beads: 'none', twinkle: true, scene: 'night', snowfall: true, sway: true, santa: true,
+    train: { on: false, eng: 'steam', c: 0, trim: 1, cars: [{ t: 'coal', c: 2 }, { t: 'gifts', c: 3 }, { t: 'van', c: 0 }], track: 'wood', speed: 1, smoke: true, toot: true },
+    items: [
+      { t: 'bauble', c: 0, s: 1, x: 272, y: 226, r: 0 },
+      { t: 'stripe', c: 3, s: 1, x: 240, y: 322, r: 0 },
+      { t: 'bauble', c: 1, s: 1, x: 348, y: 316, r: 0 },
+      { t: 'heart', c: 5, s: 1, x: 302, y: 418, r: -6 },
+      { t: 'bauble', c: 4, s: 1, x: 214, y: 424, r: 0 },
+      { t: 'cane', c: 0, s: 1, x: 392, y: 420, r: 8 },
+      { t: 'bauble', c: 0, s: 1, x: 168, y: 530, r: 0 },
+      { t: 'bell', c: 1, s: 1, x: 300, y: 524, r: 5 },
+      { t: 'drop', c: 3, s: 1, x: 432, y: 528, r: 0 },
+      { t: 'gift', c: 0, s: 2, x: 142, y: 728, r: 0 },
+      { t: 'gift', c: 3, s: 1, x: 462, y: 736, r: 0 }
+    ]
+  });
+  let S = fresh();
+  const T = { shape: 'bauble', color: 0, size: 1, tab: 'decorate', mode: 'tree', ttab: 'engine', carColor: 4 };
+  let rig = [], puffEls = [], puffs = [], puffT = 0, trainKey = '', trainA = 4.9, traf = 0, tlast = 0, tootTimer = 0, carPop = -1;
+  let W = { o: 'teddy', p: 0, pat: 'stripes', rib: 1, bow: 'classic', to: '', s: 1, wrapped: false, step: 'gift' };
+  let popSeq = 0, popKind = '';
+  let sound = true;
+  let hist = [];
+  let drag = null;
+  let tipTimer = 0;
+  let started = false;
+
+  const svg = $('#scene'), stage = $('#stage'), panel = $('#panel'), tip = $('#tip'), ask = $('#ask');
+  const bgG = $('#bgG'), santaG = $('#santaG'), treeG = $('#treeG'), stringsG = $('#stringsG'), topperG = $('#topperG'), hungG = $('#hungG'), itemsG = $('#itemsG');
+  const treeScene = $('#treeScene'), wrapG = $('#wrapG'), shopG = $('#shopG'), railG = $('#railG'), trainBackG = $('#trainBackG'), trainFrontG = $('#trainFrontG');
+  const undoBtn = $('#undoBtn'), soundBtn = $('#soundBtn');
+  const cv = $('#snow'), ctx = cv.getContext('2d');
+  const calm = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+  const rand = n => Math.floor(Math.random() * n);
+  const hex = h => [1, 3, 5].map(i => parseInt(h.slice(i, i + 2), 16));
+  const mix = (a, b, t) => {
+    const A = hex(a), B = hex(b);
+    return '#' + A.map((v, i) => Math.round(v + (B[i] - v) * t).toString(16).padStart(2, '0')).join('');
+  };
+  const seeded = seed => () => {
+    seed = seed + 0x6D2B79F5 | 0;
+    let t = Math.imul(seed ^ seed >>> 15, 1 | seed);
+    t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t;
+    return ((t ^ t >>> 14) >>> 0) / 4294967296;
+  };
+  const R = seeded(1225);
+  const STARS = Array.from({ length: 70 }, () => `<circle cx="${(R() * 600).toFixed(0)}" cy="${(R() * 520).toFixed(0)}" r="${(0.7 + R() * 1.5).toFixed(1)}" fill="#fff" opacity="${(0.35 + R() * 0.6).toFixed(2)}"/>`).join('');
+
+  const SCENES = {
+    night: `<rect width="600" height="800" fill="url(#gNight)"/>${STARS}
+      <circle cx="452" cy="152" r="72" fill="url(#gGlow)" opacity=".7"/><circle cx="452" cy="152" r="33" fill="#fff6d8"/><circle cx="441" cy="143" r="6" fill="#efe2b4"/><circle cx="462" cy="164" r="4" fill="#efe2b4"/>
+      <path d="M0,600Q150,540 300,585T600,560V800H0Z" fill="#c4d0f0"/>
+      <path d="M62,578l13,-36l13,36zM104,570l10,-28l10,28zM498,566l13,-36l13,36zM540,572l10,-28l10,28z" fill="#8493c7"/>
+      <path d="M0,690Q160,650 320,680T600,670V800H0Z" fill="#f4f7ff"/>`,
+    aurora: `<rect width="600" height="800" fill="url(#gAurora)"/>${STARS}
+      <path d="M-40,180C100,60 240,220 380,90S580,40 660,120V250C560,170 420,280 300,220S80,290 -40,300Z" fill="url(#gRibbonB)" filter="url(#fBlur)" opacity=".6"/>
+      <path d="M-40,300C80,120 220,330 360,170S560,90 660,210V380C560,250 440,400 320,330S100,420 -40,440Z" fill="url(#gRibbonA)" filter="url(#fBlur)" opacity=".7"/>
+      <path d="M0,610Q140,560 300,600T600,580V800H0Z" fill="#a4d6dc"/>
+      <path d="M0,690Q160,655 320,682T600,672V800H0Z" fill="#e9fbf8"/>`,
+    room: `<rect width="600" height="800" fill="url(#pWall)"/>
+      <rect x="60" y="150" width="146" height="200" rx="10" fill="#f3e6cf"/><rect x="72" y="162" width="122" height="176" rx="4" fill="url(#gNight)"/><circle cx="164" cy="198" r="13" fill="#fff6d8"/><path d="M72,312Q120,286 194,306V338H72Z" fill="#e8eeff"/><rect x="130" y="162" width="6" height="176" fill="#f3e6cf"/><rect x="72" y="247" width="122" height="6" fill="#f3e6cf"/><rect x="52" y="346" width="162" height="12" rx="4" fill="#e6d3b3"/>
+      <rect x="420" y="172" width="118" height="94" rx="6" fill="#e9c46a"/><rect x="430" y="182" width="98" height="74" fill="#9fd3e6"/><circle cx="508" cy="200" r="8" fill="#fff6d8"/><path d="M430,256L460,212L484,240L502,222L528,256Z" fill="#fff"/>
+      <rect y="646" width="600" height="16" fill="#f3e6cf"/><rect y="662" width="600" height="138" fill="#a9713f"/>
+      <path d="M0,700H600M0,745H600M120,662V700M380,662V700M240,700V745M500,700V745M90,745V800M340,745V800" fill="none" stroke="#8d5a2f" stroke-width="2" opacity=".6"/>
+      <ellipse cx="300" cy="748" rx="235" ry="40" fill="#2f7f86"/><ellipse cx="300" cy="748" rx="212" ry="31" fill="none" stroke="#f3e6cf" stroke-width="3" stroke-dasharray="2 9" stroke-linecap="round"/>`
+  };
+
+  const deer = (x, y, nose) => `<g transform="translate(${x} ${y})"><path d="M-8,3L-14,10M-4,4L-5,12M5,4L8,12M9,2L16,8" fill="none" stroke="#8a5a2e" stroke-width="2.2" stroke-linecap="round"/><path d="M-10,-1L-14,-4" fill="none" stroke="#a86b3c" stroke-width="2.4" stroke-linecap="round"/><ellipse rx="11" ry="5.2" fill="#a86b3c"/><path d="M8,-2L14,-10" fill="none" stroke="#a86b3c" stroke-width="5" stroke-linecap="round"/><ellipse cx="17.5" cy="-11.5" rx="5" ry="3.3" fill="#a86b3c"/><path d="M14,-14L12,-20M13,-17L10,-18M16,-14L17.5,-20M16.8,-17L19.5,-19" fill="none" stroke="#f3e6cf" stroke-width="1.3" stroke-linecap="round"/><circle cx="22.3" cy="-11.5" r="1.7" fill="${nose}"/></g>`;
+  const SANTA = `<g class="bob">${[[-9, 2, 2.8], [-21, 5, 2.2], [-34, 3, 1.8], [-47, 7, 1.3]].map(([x, y, r], i) => `<circle class="bulb" style="animation-delay:-${(i * 0.5).toFixed(1)}s" cx="${x}" cy="${y}" r="${r}" fill="#ffe08a"/>`).join('')}
+    <path d="M44,-6Q58,0 68,-4M88,-6Q98,-6 104,-11" fill="none" stroke="#f6c453" stroke-width="1.1"/>
+    <path d="M2,13H40Q51,13 51,2" fill="none" stroke="#f6c453" stroke-width="2.4" stroke-linecap="round"/><path d="M11,13V6M33,13V6" fill="none" stroke="#f6c453" stroke-width="2"/>
+    <circle cx="11" cy="-11" r="8.5" fill="#8a5a2e"/>
+    <circle cx="26" cy="-8" r="8" fill="#e5384f"/>
+    <circle cx="28" cy="-19" r="5" fill="#f6cfa8"/>
+    <path d="M25.5,-17.5Q29,-10 34,-17.5Z" fill="#fff"/>
+    <path d="M22.5,-21Q26,-31 33,-21.5Z" fill="#e5384f"/><path d="M25,-27Q19,-30 16,-24" fill="none" stroke="#e5384f" stroke-width="3.5" stroke-linecap="round"/><circle cx="16" cy="-23.5" r="2.2" fill="#fff"/><path d="M22,-21L33.5,-21.5" fill="none" stroke="#fff" stroke-width="2.4" stroke-linecap="round"/>
+    <path d="M1,-15Q-1,7 12,7H36Q48,7 47,-9Q41,-2 31,-2H15Q8,-2 8,-15Z" fill="#b8203a"/><path d="M12,3H36" fill="none" stroke="#f6c453" stroke-width="1.6" stroke-linecap="round"/>
+    ${deer(78, -3, '#4a2a12')}${deer(112, -9, '#ff5468')}</g>`;
+  const SPARKS = [[-52, -20], [48, -30], [-38, 30], [56, 18], [-8, -58], [24, 52]].map(([x, y], i) => `<g transform="translate(${x} ${y})"><path class="spark" style="animation-delay:-${(i * 0.29).toFixed(2)}s" d="M0,-9L2.2,-2.2L9,0L2.2,2.2L0,9L-2.2,2.2L-9,0L-2.2,-2.2Z" fill="#fff3b0"/></g>`).join('');
+
+  const WINSNOW = Array.from({ length: 18 }, () => {
+    const x = (76 + R() * 114).toFixed(0), r = (1.2 + R() * 1.6).toFixed(1), d = (5 + R() * 5).toFixed(1), w = (R() * 10).toFixed(1), y = (170 + R() * 160).toFixed(0);
+    return calm
+      ? `<circle cx="${x}" cy="${y}" r="${r}" fill="#fff" opacity=".85"/>`
+      : `<circle class="flake" style="animation-duration:${d}s;animation-delay:-${w}s" cx="${x}" cy="154" r="${r}" fill="#fff" opacity=".85"/>`;
+  }).join('');
+  function santaMarkup() {
+    if (S.scene !== 'room') return S.santa ? `<g class="fly">${SANTA}</g>` : '';
+    if (!S.santa && !S.snowfall) return '';
+    return `<g clip-path="url(#cpWin)">${S.santa ? `<g class="fly win">${SANTA}</g>` : ''}${S.snowfall ? WINSNOW : ''}</g><rect x="130" y="162" width="6" height="176" fill="#f3e6cf"/><rect x="72" y="247" width="122" height="6" fill="#f3e6cf"/>`;
+  }
+  function paint(g, key, make) {
+    if (g.dataset.key === key) return;
+    g.dataset.key = key;
+    g.innerHTML = make();
+  }
+
+  function edge(y, hw, n, depth, lift) {
+    const py = k => y - lift * Math.pow(2 * k / n - 1, 2);
+    let d = '';
+    for (let k = 0; k < n; k++) {
+      const x0 = CX - hw + 2 * hw * k / n, x1 = CX - hw + 2 * hw * (k + 1) / n;
+      d += `Q${((x0 + x1) / 2).toFixed(1)},${(Math.max(py(k), py(k + 1)) + depth).toFixed(1)} ${x1.toFixed(1)},${py(k + 1).toFixed(1)}`;
+    }
+    return d;
+  }
+  function tierPath(t) {
+    const h = t.bottom - t.top, yc = t.top + h * 0.55;
+    return `M${CX},${t.top}Q${CX - t.hw * 0.45},${yc} ${CX - t.hw},${t.bottom - 12}${edge(t.bottom, t.hw, t.n, 20, 12)}Q${CX + t.hw * 0.45},${yc} ${CX},${t.top}Z`;
+  }
+  const quad = (a, c, b, t) => {
+    const u = 1 - t;
+    return [u * u * a[0] + 2 * u * t * c[0] + t * t * b[0], u * u * a[1] + 2 * u * t * c[1] + t * t * b[1]];
+  };
+
+  const TEDDY = '<circle cx="-17" cy="-27" r="9"/><circle cx="17" cy="-27" r="9"/><circle cy="-15" r="19"/><ellipse cy="15" rx="20" ry="21"/><ellipse cx="-22" cy="6" rx="8" ry="13" transform="rotate(28 -22 6)"/><ellipse cx="22" cy="6" rx="8" ry="13" transform="rotate(-28 22 6)"/><ellipse cx="-13" cy="33" rx="10" ry="8"/><ellipse cx="13" cy="33" rx="10" ry="8"/>';
+  const OBJECTS = {
+    teddy: { n: 'Teddy', base: 41, bow: [0, 3], rib: { h: 3 }, sil: TEDDY,
+      art: `<g fill="#b9743c">${TEDDY}</g><circle cx="-17" cy="-27" r="4.5" fill="#e6b98a"/><circle cx="17" cy="-27" r="4.5" fill="#e6b98a"/><ellipse cy="17" rx="12" ry="13" fill="#e6b98a"/><ellipse cy="-9" rx="8.5" ry="6.5" fill="#e6b98a"/><ellipse cy="-12" rx="3" ry="2.2" fill="#4a2a12"/><path d="M0,-10V-7.5M-3,-6.5Q0,-4.5 3,-6.5" fill="none" stroke="#4a2a12" stroke-width="1.2" stroke-linecap="round"/><circle cx="-7" cy="-19" r="1.9" fill="#4a2a12"/><circle cx="7" cy="-19" r="1.9" fill="#4a2a12"/><circle cx="-13" cy="34" r="4" fill="#e6b98a"/><circle cx="13" cy="34" r="4" fill="#e6b98a"/>` },
+    ball: { n: 'Ball', base: 35, bow: [0, -30], rib: { v: 0, h: 2 }, sil: '<circle cy="2" r="33"/>',
+      art: '<circle cy="2" r="33" fill="#fff"/><path d="M0,-31Q-44,2 0,35Q-18,2 0,-31Z" fill="#e5384f"/><path d="M0,-31Q44,2 0,35Q18,2 0,-31Z" fill="#3d8bea"/><path d="M0,-31Q-18,2 0,35Q18,2 0,-31Z" fill="#f6b93b"/><circle cy="2" r="33" fill="none" stroke="#c9d1ea" stroke-width="1.5"/><ellipse cx="-12" cy="-16" rx="6" ry="3.5" fill="#fff" opacity=".6" transform="rotate(-35 -12 -16)"/>' },
+    book: { n: 'Book', base: 35, bow: [0, 0], rib: { v: 0, h: 0 }, sil: '<rect x="-27" y="-35" width="54" height="70" rx="4"/>',
+      art: `<rect x="-27" y="-35" width="54" height="70" rx="4" fill="#3d8bea"/><rect x="-27" y="-35" width="9" height="70" rx="3" fill="#2460b3"/><rect x="-11" y="-25" width="30" height="5" rx="2.5" fill="#fff"/><rect x="-11" y="-16" width="20" height="4" rx="2" fill="#9cc9ff"/><polygon points="${starPts(13, 5.5)}" transform="translate(4 10)" fill="#f6b93b"/>` },
+    train: { n: 'Train', base: 35, bow: [-21, -31], rib: { v: -21 },
+      sil: '<rect x="-39" y="-31" width="36" height="6" rx="3"/><rect x="-36" y="-27" width="30" height="29" rx="3"/><rect x="11" y="-26" width="18" height="26" rx="2"/><rect x="-36" y="-2" width="72" height="22" rx="4"/><circle cx="-22" cy="24" r="11"/><circle cx="4" cy="26" r="9"/><circle cx="25" cy="26" r="9"/>',
+      art: '<rect x="-39" y="-31" width="36" height="6" rx="3" fill="#2460b3"/><rect x="-36" y="-27" width="30" height="29" rx="3" fill="#3d8bea"/><rect x="-29" y="-20" width="16" height="12" rx="2" fill="#cfe9ff"/><rect x="14" y="-22" width="12" height="22" fill="#f6b93b"/><rect x="11" y="-26" width="18" height="6" rx="2" fill="#c7851a"/><rect x="-36" y="-2" width="72" height="22" rx="4" fill="#e5384f"/><rect x="-36" y="6" width="72" height="4" fill="#f6b93b"/><circle cx="-22" cy="24" r="11" fill="#2b316a"/><circle cx="-22" cy="24" r="4" fill="#f6b93b"/><circle cx="4" cy="26" r="9" fill="#2b316a"/><circle cx="4" cy="26" r="3.2" fill="#f6b93b"/><circle cx="25" cy="26" r="9" fill="#2b316a"/><circle cx="25" cy="26" r="3.2" fill="#f6b93b"/>' },
+    guitar: { n: 'Guitar', base: 40, bow: [0, -22], rib: { h: -22 },
+      sil: '<rect x="-7" y="-46" width="14" height="13" rx="3"/><rect x="-4.5" y="-36" width="9" height="32"/><circle cy="-1" r="14.5"/><circle cy="20" r="20"/>',
+      art: '<rect x="-7" y="-46" width="14" height="13" rx="3" fill="#4a2a12"/><rect x="-4.5" y="-36" width="9" height="32" fill="#6b4423"/><circle cy="-1" r="14.5" fill="#f0a648"/><circle cy="20" r="20" fill="#f0a648"/><circle cy="8" r="6.5" fill="#4a2a12"/><rect x="-8" y="25" width="16" height="4" rx="1.5" fill="#6b4423"/><path d="M-2.2,-42V27M0,-42V27M2.2,-42V27" fill="none" stroke="#fff" stroke-width=".7" opacity=".85"/><circle cx="-9" cy="-42" r="1.6" fill="#c9d1ea"/><circle cx="9" cy="-42" r="1.6" fill="#c9d1ea"/><circle cx="-9" cy="-37" r="1.6" fill="#c9d1ea"/><circle cx="9" cy="-37" r="1.6" fill="#c9d1ea"/>' },
+    rocket: { n: 'Rocket', base: 32, bow: [0, 8], rib: { h: 8 },
+      sil: '<path d="M0,-42C14,-30 16,-8 14,18H-14C-16,-8 -14,-30 0,-42Z"/><path d="M-14,4L-28,26V32L-14,24Z"/><path d="M14,4L28,26V32L14,24Z"/><path d="M-8,18H8L5,30H-5Z"/>',
+      art: '<path d="M-5,26Q0,46 5,26Z" fill="#ff8a3c"/><path d="M-8,18H8L5,28H-5Z" fill="#9aa6c9"/><path d="M-14,4L-28,26V32L-14,24Z" fill="#e5384f"/><path d="M14,4L28,26V32L14,24Z" fill="#e5384f"/><path d="M0,-42C14,-30 16,-8 14,18H-14C-16,-8 -14,-30 0,-42Z" fill="#f5f7ff"/><path d="M0,-42C7,-36 11,-28 13,-20H-13C-11,-28 -7,-36 0,-42Z" fill="#e5384f"/><circle cy="-5" r="7" fill="#3d8bea" stroke="#9aa6c9" stroke-width="2"/><path d="M-13.5,10H13.5" fill="none" stroke="#c9d1ea" stroke-width="2"/>' },
+    robot: { n: 'Robot', base: 38, bow: [0, -11], rib: { h: -11 },
+      sil: '<rect x="-1.5" y="-44" width="3" height="9"/><circle cy="-45" r="3.5"/><rect x="-16" y="-36" width="32" height="24" rx="5"/><rect x="-20" y="-10" width="40" height="32" rx="5"/><rect x="-32" y="-8" width="9" height="24" rx="4.5"/><rect x="23" y="-8" width="9" height="24" rx="4.5"/><rect x="-15" y="22" width="11" height="16" rx="3"/><rect x="4" y="22" width="11" height="16" rx="3"/>',
+      art: '<rect x="-1.5" y="-44" width="3" height="9" fill="#9aa6c9"/><circle cy="-45" r="3.5" fill="#e5384f"/><rect x="-32" y="-8" width="9" height="24" rx="4.5" fill="#9aa6c9"/><rect x="23" y="-8" width="9" height="24" rx="4.5" fill="#9aa6c9"/><rect x="-15" y="22" width="11" height="16" rx="3" fill="#9aa6c9"/><rect x="4" y="22" width="11" height="16" rx="3" fill="#9aa6c9"/><rect x="-16" y="-36" width="32" height="24" rx="5" fill="#dfe6f7"/><circle cx="-7" cy="-26" r="4" fill="#3d8bea"/><circle cx="7" cy="-26" r="4" fill="#3d8bea"/><rect x="-7" y="-19" width="14" height="3" rx="1.5" fill="#9aa6c9"/><rect x="-20" y="-10" width="40" height="32" rx="5" fill="#3aa69c"/><rect x="-12" y="-3" width="24" height="14" rx="3" fill="#1c6763"/><circle cx="-6" cy="4" r="2.4" fill="#ff5468"/><circle cy="4" r="2.4" fill="#ffd24a"/><circle cx="6" cy="4" r="2.4" fill="#4fe08c"/>' },
+    skate: { n: 'Skateboard', base: 16, bow: [0, -14], rib: { v: 0 },
+      sil: '<rect x="-40" y="-14" width="80" height="13" rx="6.5"/><rect x="-28" y="-2" width="8" height="6"/><rect x="20" y="-2" width="8" height="6"/><circle cx="-24" cy="8" r="8"/><circle cx="24" cy="8" r="8"/>',
+      art: '<rect x="-28" y="-2" width="8" height="6" fill="#9aa6c9"/><rect x="20" y="-2" width="8" height="6" fill="#9aa6c9"/><circle cx="-24" cy="8" r="8" fill="#f6b93b"/><circle cx="-24" cy="8" r="3" fill="#c7851a"/><circle cx="24" cy="8" r="8" fill="#f6b93b"/><circle cx="24" cy="8" r="3" fill="#c7851a"/><rect x="-40" y="-14" width="80" height="13" rx="6.5" fill="#ff78b4"/><rect x="-26" y="-9.5" width="52" height="4" rx="2" fill="#ffc0dc"/>' }
+  };
+
+  const grid = (step, fn) => {
+    let d = '', row = 0;
+    for (let y = -48; y <= 48; y += step, row++) for (let x = -56 + (row % 2) * step / 2; x <= 56; x += step) d += fn(x, y);
+    return d;
+  };
+  const STRIPES = (() => { let d = ''; for (let k = -100; k <= 100; k += 14) d += `M${k - 50},50L${k + 50},-50`; return d; })();
+  const SPOTS = grid(14, (x, y) => `M${x - 2.8},${y}a2.8,2.8 0 1,0 5.6,0a2.8,2.8 0 1,0 -5.6,0`);
+  const TWINKS = grid(20, (x, y) => `M${x},${y - 5}l1.3,3.7l3.7,1.3l-3.7,1.3l-1.3,3.7l-1.3,-3.7l-3.7,-1.3l3.7,-1.3Z`);
+  const HEARTS = grid(20, (x, y) => `M${x},${y + 4}c-7,-4.5 -5,-9 -2.2,-9c1.4,0 2.2,1 2.2,2c0,-1 .8,-2 2.2,-2c2.8,0 4.8,4.5 -2.2,9Z`);
+  const ZIGS = (() => {
+    let d = '';
+    for (let y = -46; y <= 52; y += 13) {
+      d += `M-54,${y}`;
+      for (let x = -48, i = 0; x <= 54; x += 6, i++) d += `L${x},${y + (i % 2 ? 0 : -6)}`;
+    }
+    return d;
+  })();
+  const CHECKS = [0, 1].map(v => { let d = ''; for (let k = -48; k <= 48; k += 16) d += v ? `M${k},-56h8v112h-8Z` : `M-56,${k}h112v8h-112Z`; return d; });
+  const PATTERNS = {
+    plain: { n: 'Plain', d: () => '' },
+    stripes: { n: 'Stripes', d: c => `<path d="${STRIPES}" fill="none" stroke="${c}" stroke-width="5" opacity=".85"/>` },
+    spots: { n: 'Spots', d: c => `<path d="${SPOTS}" fill="${c}" opacity=".9"/>` },
+    stars: { n: 'Stars', d: c => `<path d="${TWINKS}" fill="${c}" opacity=".9"/>` },
+    hearts: { n: 'Hearts', d: c => `<path d="${HEARTS}" fill="${c}" opacity=".9"/>` },
+    zigzag: { n: 'Zigzags', d: c => `<path d="${ZIGS}" fill="none" stroke="${c}" stroke-width="2.6" stroke-linejoin="round" opacity=".9"/>` },
+    checks: { n: 'Checks', d: c => `<path d="${CHECKS[0]}" fill="${c}" opacity=".4"/><path d="${CHECKS[1]}" fill="${c}" opacity=".4"/>` }
+  };
+  const BOWS = {
+    classic: { n: 'Bow', d: c => `<g transform="scale(.75)">${SHAPES.bow.d(c)}</g>` },
+    big: { n: 'Big bow', d: c => `<g transform="scale(1.15)">${SHAPES.bow.d(c)}</g>` },
+    rosette: { n: 'Rosette', d: c => [0, 60, 120, 180, 240, 300].map(a => `<ellipse cy="-8" rx="5.5" ry="8" transform="rotate(${a})" fill="${c.b}" stroke="${c.d}" stroke-width=".6"/>`).join('') + `<circle r="5" fill="${c.d}"/><circle r="2.2" fill="${c.l}"/>` },
+    curly: { n: 'Curls', d: c => `<g fill="none" stroke="${c.b}" stroke-width="3" stroke-linecap="round"><path d="M0,0C-6,-10 -16,-8 -14,-2C-12,3 -6,0 -9,-4"/><path d="M0,0C6,-10 16,-8 14,-2C12,3 6,0 9,-4"/><path d="M0,0C-3,8 -12,8 -12,14"/><path d="M0,0C3,8 12,8 12,14"/></g><circle r="3.5" fill="${c.d}"/>` },
+    none: { n: 'No bow', d: () => '' }
+  };
+  const esc = s => String(s).replace(/[&<>"']/g, ch => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[ch]));
+  const patInk = c => c.n === 'Silver' ? c.d : '#ffffff';
+  const okW = w => !!(w && OBJECTS[w.o] && COLORS[w.p] && PATTERNS[w.pat] && COLORS[w.rib] && BOWS[w.bow]);
+
+  function parcelArt(w) {
+    const o = OBJECTS[w.o], paper = COLORS[w.p], rib = COLORS[w.rib], [bx, by] = o.bow;
+    const bands = (o.rib.v != null ? `<rect x="${o.rib.v - 4}" y="-60" width="8" height="120"/>` : '') + (o.rib.h != null ? `<rect x="-60" y="${o.rib.h - 4}" width="120" height="8"/>` : '');
+    const tw = 9 + String(w.to || '').length * 4.1;
+    const tag = w.to ? `<g transform="translate(6 6) rotate(12)"><path d="M5,0H${tw}Q${tw + 2},0 ${tw + 2},2V11Q${tw + 2},13 ${tw},13H5L0,6.5Z" fill="#fff6d8" stroke="#d9c39a" stroke-width=".6"/><circle cx="4.6" cy="6.5" r="1.1" fill="#8a5a2e"/><text x="8" y="9" font-family="Nunito, sans-serif" font-weight="800" font-size="6.5" fill="#4a2a12">${esc(w.to)}</text></g>` : '';
+    return `<g fill="${paper.b}">${o.sil}</g><g clip-path="url(#cp-${w.o})">${PATTERNS[w.pat].d(patInk(paper))}<path d="M-60,-6L30,-60H52L-60,16Z" fill="#fff" opacity=".13"/><g fill="${rib.b}">${bands}</g></g><g transform="translate(${bx} ${by})">${BOWS[w.bow].d(rib)}${tag}</g>`;
+  }
+
+  const SPARK = 'M0,-9L2.2,-2.2L9,0L2.2,2.2L0,9L-2.2,2.2L-9,0L-2.2,-2.2Z';
+  const BURST = [[-190, -330], [185, -350], [-215, -160], [210, -140], [-120, -410], [120, -420], [0, -450]].map(([x, y], i) => `<g transform="translate(${x} ${y}) scale(3)"><path class="burst" style="animation-delay:${(i * 0.04).toFixed(2)}s" d="${SPARK}" fill="#fff3b0"/></g>`).join('');
+  const GARLAND = (() => {
+    const a = [100, 130], c = [300, 215], b = [500, 130];
+    let s = `<path d="M${a}Q${c} ${b}" fill="none" stroke="#3a1c2c" stroke-width="2"/>`;
+    for (let j = 0; j < 11; j++) {
+      const [x, y] = quad(a, c, b, 0.03 + 0.94 * j / 10), col = LIGHTS.rainbow.c[j % 5];
+      s += `<g class="bulb" style="animation-delay:-${(j * 0.37 % 2.4).toFixed(2)}s"><circle cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="13" fill="${col}" opacity=".28"/><circle cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="6" fill="${col}"/></g>`;
+    }
+    return s;
+  })();
+
+  function wrapMarkup() {
+    const o = OBJECTS[W.o], paper = COLORS[W.p], rib = COLORS[W.rib], kind = popKind, k = 4.3 * [0.82, 1, 1.18][W.s];
+    popKind = '';
+    return `<rect width="600" height="800" fill="url(#pWall)"/>${GARLAND}<rect y="520" width="600" height="280" fill="#c98a4b"/><rect y="520" width="600" height="12" fill="#e0a868"/><path d="M0,600H600M0,690H600M0,770H600" fill="none" stroke="#a9713f" stroke-width="2" opacity=".5"/>
+      <g transform="translate(96 728) rotate(-16)"><rect x="-62" y="-17" width="124" height="34" rx="5" fill="${paper.b}"/><rect x="-62" y="-17" width="124" height="9" rx="4" fill="${paper.l}" opacity=".5"/><ellipse cx="62" rx="7" ry="17" fill="${paper.d}"/><ellipse cx="62" rx="3" ry="7" fill="#f3e6cf"/></g>
+      <g transform="translate(504 722)"><path d="M30,8C52,20 40,44 62,50" fill="none" stroke="${rib.b}" stroke-width="7" stroke-linecap="round"/><ellipse cy="10" rx="34" ry="12" fill="${rib.d}"/><rect x="-34" y="-8" width="68" height="18" fill="${rib.b}"/><ellipse cy="-8" rx="34" ry="12" fill="${rib.l}"/><ellipse cy="-8" rx="10" ry="4" fill="#f3e6cf"/></g>
+      <ellipse cx="300" cy="628" rx="165" ry="20" fill="#4a2a12" opacity=".22"/>
+      <g transform="translate(300 ${(620 - o.base * k).toFixed(1)})"><g class="${kind ? 'pop' : ''}"><g transform="scale(${k.toFixed(2)})">${W.wrapped ? parcelArt(W) : o.art}</g></g></g>${kind === 'burst' ? `<g transform="translate(300 620)">${BURST}</g>` : ''}`;
+  }
+  function drawWrap() {
+    paint(wrapG, JSON.stringify([W.o, W.p, W.pat, W.rib, W.bow, W.to, W.s, W.wrapped, popSeq]), wrapMarkup);
+  }
+  function pop(kind) {
+    popSeq++;
+    popKind = kind;
+  }
+  function wrapUp() {
+    if (W.wrapped) return;
+    W.wrapped = true;
+    pop('burst');
+    chime('magic');
+  }
+
+  const WHEEL = (x, r, hub) => `<g transform="translate(${x} ${-r})"><g class="wheel"><circle r="${r}" fill="#23284f"/><path d="M0,${1.5 - r}V${r - 1.5}M${1.5 - r},0H${r - 1.5}" fill="none" stroke="${hub}" stroke-width="1.5" stroke-linecap="round"/><circle r="${(r * 0.38).toFixed(1)}" fill="${hub}"/></g></g>`;
+  const HOOK = '<rect x="-44" y="-11" width="9" height="3" rx="1.5" fill="#23284f"/>';
+  const ENGINES = {
+    steam: { n: 'Steam engine', puff: [24, -52], d: (c, t) => `${HOOK}<path d="M36,-15L47,-1H34Z" fill="${t.d}"/><rect x="-38" y="-16" width="76" height="8" rx="2" fill="${c.d}"/><rect x="-12" y="-35" width="45" height="21" rx="10" fill="${c.b}"/><rect x="-6" y="-33" width="34" height="5" rx="2.5" fill="${c.l}" opacity=".5"/><rect x="-3" y="-35" width="4" height="21" fill="${t.b}"/><rect x="11" y="-35" width="4" height="21" fill="${t.b}"/><path d="M2,-35a4.5,4.5 0 0 1 9,0Z" fill="${t.b}"/><path d="M19,-34L17,-46H31L29,-34Z" fill="${c.d}"/><rect x="15" y="-50" width="18" height="5" rx="2.5" fill="${t.b}"/><circle cx="33" cy="-25" r="3.6" fill="#fff3b0" stroke="${c.d}" stroke-width="1.2"/><rect x="-36" y="-45" width="26" height="31" rx="3" fill="${c.b}"/><rect x="-31" y="-39" width="15" height="12" rx="2" fill="#cfe9ff"/><rect x="-40" y="-49" width="34" height="6" rx="3" fill="${t.b}"/>${WHEEL(-23, 10, t.b)}${WHEEL(3, 6.5, t.b)}${WHEEL(22, 6.5, t.b)}` },
+    express: { n: 'Express', horn: true, d: (c, t) => `${HOOK}<path d="M-38,-13V-36Q-38,-42 -32,-42H12Q34,-40 44,-20L47,-13Z" fill="${c.b}"/><path d="M-38,-27H38.5L42.5,-21H-38Z" fill="${t.b}"/><path d="M14,-38Q27,-36 34,-29H14Z" fill="#cfe9ff"/><rect x="-32" y="-38" width="11" height="8" rx="2" fill="#cfe9ff"/><rect x="-17" y="-38" width="11" height="8" rx="2" fill="#cfe9ff"/><rect x="-2" y="-38" width="11" height="8" rx="2" fill="#cfe9ff"/><circle cx="43" cy="-17" r="2.6" fill="#fff3b0"/><rect x="-38" y="-15" width="84" height="6" rx="2" fill="${c.d}"/>${WHEEL(-28, 6, t.b)}${WHEEL(-14, 6, t.b)}${WHEEL(17, 6, t.b)}${WHEEL(31, 6, t.b)}` },
+    toy: { n: 'Toy engine', puff: [14.5, -55], d: (c, t) => `${HOOK}<rect x="-38" y="-21" width="78" height="12" rx="4" fill="${t.b}"/><rect x="-34" y="-47" width="28" height="28" rx="5" fill="${c.b}"/><circle cx="-20" cy="-34" r="7" fill="#cfe9ff"/><rect x="-37" y="-51" width="34" height="7" rx="3.5" fill="${c.d}"/><rect x="-8" y="-39" width="44" height="20" rx="10" fill="${c.b}"/><rect x="9" y="-49" width="11" height="12" rx="2" fill="${c.d}"/><rect x="6" y="-53" width="17" height="5" rx="2.5" fill="${t.b}"/><circle cx="29" cy="-29" r="7" fill="${c.l}"/><circle cx="27" cy="-31" r="1.2" fill="#23284f"/><circle cx="32" cy="-31" r="1.2" fill="#23284f"/><path d="M26.5,-27.500Q29.500,-25 32.500,-27.500" fill="none" stroke="#23284f" stroke-width="1.2" stroke-linecap="round"/>${WHEEL(-20, 10, t.l)}${WHEEL(19, 10, t.l)}` }
+  };
+  const CHASSIS = '<rect x="-34" y="-11" width="68" height="3" rx="1.5" fill="#23284f"/><rect x="-28" y="-15" width="56" height="6" rx="2" fill="#3d4488"/>';
+  const CWHEELS = WHEEL(-16, 6.5, '#b9c0ea') + WHEEL(16, 6.5, '#b9c0ea');
+  const CARS = {
+    coal: { n: 'Coal truck', d: c => `<path d="M-23,-33q4,-9 10,-3q5,-10 12,-2q5,-8 11,-1q6,-6 13,6Z" fill="#23284f"/><path d="M-27,-15L-29,-33H29L27,-15Z" fill="${c.b}"/><path d="M-28.300,-27H28.300L27.900,-23H-27.900Z" fill="${c.d}" opacity=".55"/>` },
+    box: { n: 'Box car', d: c => `<rect x="-27" y="-41" width="54" height="27" rx="2" fill="${c.b}"/><rect x="-10" y="-38" width="20" height="24" fill="${c.d}"/><path d="M-10,-38L10,-14M10,-38L-10,-14" fill="none" stroke="${c.b}" stroke-width="1.6"/><rect x="-30" y="-45" width="60" height="6" rx="3" fill="${c.d}"/>` },
+    gifts: { n: 'Present truck', d: c => `<rect x="-22" y="-40" width="15" height="14" rx="1.5" fill="#e5384f"/><rect x="-16.500" y="-40" width="4" height="14" fill="#ffd24a"/><rect x="-5" y="-36" width="12" height="10" rx="1.5" fill="#3d8bea"/><rect x="-1" y="-36" width="4" height="10" fill="#fff"/><rect x="9" y="-44" width="13" height="18" rx="1.5" fill="#9a5cf0"/><rect x="13.500" y="-44" width="4" height="18" fill="#ffd24a"/><rect x="-28" y="-28" width="56" height="14" rx="2" fill="${c.b}"/><rect x="-28" y="-28" width="56" height="4" rx="2" fill="${c.l}" opacity=".55"/>` },
+    tree: { n: 'Tree truck', d: c => `<rect x="-2.500" y="-26" width="5" height="7" fill="#7b4a2a"/><path d="M0,-52L11,-39H6L15,-25H-15L-6,-39H-11Z" fill="#2fb36d"/><circle cx="-5" cy="-30" r="1.9" fill="#ffd24a"/><circle cx="5" cy="-33" r="1.9" fill="#ff5468"/><circle cx="-1" cy="-41" r="1.9" fill="#58b6ff"/><polygon points="${starPts(5, 2.2)}" transform="translate(0 -53)" fill="#f6c453"/><rect x="-28" y="-21" width="56" height="7" rx="2" fill="${c.b}"/>` },
+    coach: { n: 'Carriage', d: c => `<rect x="-28" y="-41" width="56" height="27" rx="5" fill="${c.b}"/><rect x="-23" y="-36" width="13" height="11" rx="2" fill="#fff3b0"/><rect x="-6.500" y="-36" width="13" height="11" rx="2" fill="#fff3b0"/><rect x="10" y="-36" width="13" height="11" rx="2" fill="#fff3b0"/><rect x="-28" y="-21" width="56" height="3" fill="${c.l}"/><rect x="-30" y="-45" width="60" height="6" rx="3" fill="${c.d}"/>` },
+    van: { n: 'Guard van', d: c => `<rect x="-10" y="-50" width="20" height="11" rx="2" fill="${c.b}"/><rect x="-6" y="-48" width="12" height="6" rx="1" fill="#cfe9ff"/><rect x="-13" y="-54" width="26" height="4" rx="2" fill="${c.d}"/><rect x="-26" y="-39" width="52" height="25" rx="2" fill="${c.b}"/><rect x="-19" y="-33" width="11" height="10" rx="1.500" fill="#fff3b0"/><rect x="8" y="-33" width="11" height="10" rx="1.500" fill="#fff3b0"/><rect x="-29" y="-42" width="58" height="5" rx="2.500" fill="${c.d}"/>` }
+  };
+  const carArt = c => CHASSIS + CARS[c.t].d(COLORS[c.c]) + CWHEELS;
+  const okCar = c => !!(c && CARS[c.t] && COLORS[c.c]);
+  const okTrain = (t, b) => {
+    t = t && typeof t === 'object' ? t : {};
+    return {
+      on: !!t.on,
+      eng: ENGINES[t.eng] ? t.eng : b.eng,
+      c: COLORS[t.c] ? t.c : b.c,
+      trim: COLORS[t.trim] ? t.trim : b.trim,
+      cars: Array.isArray(t.cars) ? t.cars.filter(okCar).slice(0, MAXCARS).map(c => ({ t: c.t, c: c.c })) : b.cars,
+      track: TRACKS[t.track] ? t.track : b.track,
+      speed: SPEEDS[t.speed] ? t.speed : b.speed,
+      smoke: t.smoke !== false,
+      toot: t.toot !== false
+    };
+  };
+  const BLOCKS = [['T', 0, 138, -7], ['O', 3, 246, 5], ['O', 2, 354, -4], ['T', 1, 462, 8]].map(([ch, ci, x, r]) => `<g transform="translate(${x} 728) rotate(${r})"><rect x="-32" y="-28" width="64" height="64" rx="9" fill="${COLORS[ci].d}"/><rect x="-32" y="-34" width="64" height="64" rx="9" fill="${COLORS[ci].b}"/><text y="10" text-anchor="middle" font-family="Nunito, sans-serif" font-weight="800" font-size="40" fill="#fff">${ch}</text></g>`).join('');
+
+  function shopMarkup() {
+    const tr = S.train, k = TRACKS[tr.track], n = tr.cars.length, hot = carPop;
+    carPop = -1;
+    const left = n ? -(104 + 62 * (n - 1)) : -44, sc = Math.min(2.3, 530 / (47 - left));
+    let ties = '';
+    for (let i = 0; i < 20; i++) ties += `<rect x="${8 + i * 30}" y="622" width="14" height="10" rx="2" fill="${k.tie[i % 2]}"/>`;
+    const cars = tr.cars.map((c, i) => `<g data-car="${i}" transform="translate(${-(70 + 62 * i)} 0)"><g class="${i === hot ? 'pop' : ''}">${carArt(c)}</g></g>`).join('');
+    return `<rect width="600" height="800" fill="url(#pWall)"/>${GARLAND}<rect y="520" width="600" height="280" fill="#c98a4b"/><rect y="520" width="600" height="12" fill="#e0a868"/><path d="M0,690H600M0,770H600" fill="none" stroke="#a9713f" stroke-width="2" opacity=".5"/>${BLOCKS}
+      ${ties}<rect y="617" width="600" height="6" fill="${k.rail}"/>
+      <g transform="translate(${(300 - (47 + left) / 2 * sc).toFixed(1)} 618) scale(${sc.toFixed(3)})">${cars}<g>${ENGINES[tr.eng].d(COLORS[tr.c], COLORS[tr.trim])}</g></g>`;
+  }
+  function drawShop() {
+    paint(shopG, JSON.stringify([S.train, popSeq]), shopMarkup);
+  }
+  function railMarkup() {
+    const tr = S.train;
+    if (!tr.on) return '';
+    const k = TRACKS[tr.track], ties = ['', ''];
+    for (let i = 0; i < 46; i++) {
+      const a = i / 46 * 6.2832, s = Math.sin(a), c = Math.cos(a);
+      ties[i % 2] += `M${(CX + (TRX - 11) * s).toFixed(1)},${(TCY + (TRY - 6.5) * c).toFixed(1)}L${(CX + (TRX + 11) * s).toFixed(1)},${(TCY + (TRY + 6.5) * c).toFixed(1)}`;
+    }
+    return ties.map((d, i) => `<path d="${d}" fill="none" stroke="${k.tie[i]}" stroke-width="5" stroke-linecap="round"/>`).join('')
+      + [-1, 1].map(m => `<ellipse cx="${CX}" cy="${TCY}" rx="${TRX + 6 * m}" ry="${TRY + 3.5 * m}" fill="none" stroke="${k.rail}" stroke-width="2.6"/>`).join('');
+  }
+  function placeTrain() {
+    rig.forEach(v => {
+      const a = trainA - v.off, s = Math.sin(a), c = Math.cos(a), k = 0.93 + 0.07 * c, front = c >= 0;
+      const w = Math.abs(c) < 0.2 ? (front ? 0.2 : -0.2) : c;
+      v.f.style.display = front ? '' : 'none';
+      v.b.style.display = front ? 'none' : '';
+      (front ? v.f : v.b).setAttribute('transform', `matrix(${(w * k).toFixed(3)} ${(-TRY / TRX * s * k).toFixed(3)} 0 ${k.toFixed(3)} ${(CX + TRX * s).toFixed(1)} ${(TCY + TRY * c + 3 * k).toFixed(1)})`);
+    });
+  }
+  function buildTrain() {
+    const tr = S.train;
+    const list = tr.on ? [{ off: 0, m: ENGINES[tr.eng].d(COLORS[tr.c], COLORS[tr.trim]) }].concat(tr.cars.map((c, i) => ({ off: 70 + 62 * i, m: carArt(c) }))) : [];
+    const html = list.map(v => `<g>${v.m}</g>`).join('') + '<g></g>';
+    trainBackG.innerHTML = html;
+    trainFrontG.innerHTML = html;
+    rig = list.map((v, i) => ({ off: v.off / TRX, b: trainBackG.children[i], f: trainFrontG.children[i] }));
+    puffEls = [trainBackG.lastElementChild, trainFrontG.lastElementChild];
+    puffs = [];
+    placeTrain();
+  }
+  function stepPuffs(dt) {
+    const tr = S.train, spot = ENGINES[tr.eng].puff;
+    if (spot && tr.smoke && rig.length) {
+      puffT -= dt;
+      if (puffT <= 0) {
+        puffT = 0.36;
+        const s = Math.sin(trainA), c = Math.cos(trainA), k = 0.93 + 0.07 * c;
+        puffs.push({ x: CX + TRX * s + c * k * spot[0], y: TCY + TRY * c + k * (spot[1] + 3), r: 4 * k, age: 0, f: c >= 0 ? 1 : 0, d: c });
+      }
+    }
+    const out = ['', ''];
+    puffs = puffs.filter(p => (p.age += dt) < 1.5);
+    puffs.forEach(p => {
+      p.y -= 26 * dt;
+      p.x -= p.d * 14 * dt;
+      p.r += 7 * dt;
+      out[p.f] += `<circle cx="${p.x.toFixed(1)}" cy="${p.y.toFixed(1)}" r="${p.r.toFixed(1)}" fill="#f5f7ff" opacity="${(0.8 * (1 - p.age / 1.5)).toFixed(2)}"/>`;
+    });
+    puffEls.forEach((el, i) => { if (el && (out[i] || el.firstChild)) el.innerHTML = out[i]; });
+  }
+  function trainLoop(now) {
+    const dt = tlast ? Math.min((now - tlast) / 1000, 0.1) : 0;
+    tlast = now;
+    trainA = (trainA + SPEEDS[S.train.speed] * dt) % 6.2832;
+    placeTrain();
+    stepPuffs(dt);
+    traf = requestAnimationFrame(trainLoop);
+  }
+  function armToot() {
+    if (tootTimer) return;
+    tootTimer = setTimeout(() => {
+      tootTimer = 0;
+      if (!S.train.on || T.mode !== 'tree') return;
+      if (S.train.toot && !document.hidden) trainSound('', true);
+      armToot();
+    }, 9000 + rand(11000));
+  }
+  function updateTrain() {
+    const on = S.train.on && T.mode === 'tree';
+    if (on) armToot();
+    else {
+      clearTimeout(tootTimer);
+      tootTimer = 0;
+    }
+    if (on && !calm) {
+      if (!traf) { tlast = 0; traf = requestAnimationFrame(trainLoop); }
+    } else {
+      cancelAnimationFrame(traf);
+      traf = 0;
+    }
+  }
+
+  function treeMarkup() {
+    const c = TREES[S.tree].c, room = S.scene === 'room';
+    let s = room ? '' : '<ellipse cx="300" cy="706" rx="215" ry="20" fill="#1c2a5e" opacity=".16"/>';
+    s += '<rect x="283" y="640" width="34" height="84" rx="5" fill="#7b4a2a"/>';
+    for (let i = TIERS.length - 1; i >= 0; i--) {
+      const t = TIERS[i], d = tierPath(t), fill = mix(c[0], c[1], i / 4), h = t.bottom - t.top;
+      if (i < TIERS.length - 1) s += `<path d="${d}" transform="translate(0 10)" fill="${c[2]}" opacity=".38"/>`;
+      s += `<path d="${d}" fill="${fill}" stroke="${fill}" stroke-width="5" stroke-linejoin="round"/>`;
+      s += `<path d="M${CX - t.hw * 0.5},${t.top + h * 0.66 - 6}${edge(t.top + h * 0.66, t.hw * 0.5, Math.ceil(t.n / 2) + 1, 12, 6)}" fill="none" stroke="${c[2]}" stroke-width="3" stroke-linecap="round" opacity=".22"/>`;
+      if (S.snow) s += `<path d="M${CX - t.hw},${t.bottom - 12}${edge(t.bottom, t.hw, t.n, 20, 12)}" transform="translate(0 -3)" fill="none" stroke="#fff" stroke-width="10" stroke-linecap="round" stroke-linejoin="round"/>`;
+    }
+    if (S.snow) s += `<path d="M${CX},108Q${CX - 16},128 ${CX - 22},146Q${CX},136 ${CX + 22},146Q${CX + 16},128 ${CX},108Z" fill="#fff"/>`;
+    s += room
+      ? '<path d="M264,694H336L328,748H272Z" fill="#d99a2b"/><rect x="256" y="684" width="88" height="16" rx="6" fill="#f0b84a"/>'
+      : '<ellipse cx="300" cy="724" rx="96" ry="17" fill="#fff"/>';
+    return s;
+  }
+
+  function stringsMarkup() {
+    let s = '';
+    const bead = BEADS[S.beads].c[0];
+    if (bead) TIERS.forEach(t => {
+      s += `<path d="M${CX - t.hw * 0.55},${t.bottom - 58}Q${CX - t.hw * 0.05},${t.bottom - 26} ${CX + t.hw * 0.42},${t.bottom - 74}" fill="none" stroke="${bead}" stroke-width="9" stroke-linecap="round" stroke-dasharray="0.1 14"/>`;
+    });
+    const pal = LIGHTS[S.lights].c;
+    if (pal.length) {
+      let k = 0;
+      TIERS.forEach(t => {
+        const a = [CX - t.hw * 0.6, t.bottom - 46], c = [CX + t.hw * 0.05, t.bottom - 2], b = [CX + t.hw * 0.78, t.bottom - 26];
+        s += `<path d="M${a}Q${c} ${b}" fill="none" stroke="#0b2f20" stroke-width="1.6" opacity=".55"/>`;
+        const n = Math.round(t.hw * 1.4 / 30);
+        for (let j = 0; j < n; j++) {
+          const [x, y] = quad(a, c, b, 0.04 + 0.92 * j / (n - 1)), col = pal[k % pal.length];
+          s += `<g class="bulb" style="animation-delay:-${(k * 0.37 % 2.4).toFixed(2)}s"><circle cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="12" fill="${col}" opacity=".28"/><circle cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="5.4" fill="${col}"/><circle cx="${(x - 1.6).toFixed(1)}" cy="${(y - 1.6).toFixed(1)}" r="1.6" fill="#fff" opacity=".8"/></g>`;
+          k++;
+        }
+      });
+    }
+    return s;
+  }
+
+  function topperMarkup() {
+    const t = TOPPERS[S.topper];
+    if (!t.s) return '';
+    const halo = S.topAnim === 'glow' || S.topper === 'star' ? '<circle class="halo" r="66" fill="url(#gGlow)"/>' : '';
+    return `<g transform="translate(300 98)" class="top-${S.topAnim}">${halo}<g class="topper"><g transform="scale(2.2)">${SHAPES[t.s].d(COLORS[S.topColor])}</g></g>${S.topAnim === 'sparkle' ? SPARKS : ''}</g>`;
+  }
+
+  const tf = it => `translate(${it.x.toFixed(1)} ${it.y.toFixed(1)}) rotate(${it.r}) scale(${(BASE * SIZES[it.s] * (it.t === 'parcel' ? PSCALE : 1)).toFixed(3)})`;
+  const photoArt = it => `<circle r="36" fill="transparent"/><path d="M0,-38V-30" fill="none" stroke="#e9c46a" stroke-width="1.6"/><circle cy="-41" r="3" fill="none" stroke="#e9c46a" stroke-width="1.6"/><rect x="-26" y="-30" width="52" height="62" rx="2.5" fill="#fffdf6" stroke="#d9c39a" stroke-width=".8"/><rect x="-22" y="-26" width="44" height="44" fill="#c9d1ea"/>${P[it.ph] ? `<image href="${P[it.ph]}" x="-22" y="-26" width="44" height="44" preserveAspectRatio="xMidYMid slice"/>` : ''}<path d="M0,29C-6,25 -5,21 -2.5,21C-1,21 0,22 0,23C0,22 1,21 2.5,21C5,21 6,25 0,29Z" fill="#e5384f"/>`;
+  const art = it => it.t === 'parcel' ? `<circle r="42" fill="transparent"/>${parcelArt(it.w)}` : it.t === 'photo' ? photoArt(it) : `<circle r="24" fill="transparent"/>${SHAPES[it.t].d(COLORS[it.c])}`;
+  function onTree(x, y) {
+    if (Math.hypot(x - CX, y - 98) < 50) return true;
+    return TIERS.some(t => y >= t.top && y <= t.bottom + 22 && Math.abs(x - CX) <= t.hw * Math.min(1, (y - t.top) / (t.bottom - 12 - t.top)) + 20);
+  }
+  function drawItems() {
+    const held = drag ? S.items.length - 1 : -1;
+    let hung = '', loose = '';
+    S.items.forEach((it, i) => {
+      const m = `<g class="item" data-i="${i}" transform="${tf(it)}">${art(it)}</g>`;
+      if (i !== held && onTree(it.x, it.y)) hung += m;
+      else loose += m;
+    });
+    hungG.innerHTML = hung;
+    itemsG.innerHTML = loose;
+  }
+
+  function draw() {
+    paint(bgG, S.scene, () => SCENES[S.scene]);
+    paint(santaG, [S.santa, S.scene, S.snowfall].join(), santaMarkup);
+    paint(treeG, [S.tree, S.snow, S.scene].join(), treeMarkup);
+    paint(stringsG, S.lights + S.beads, stringsMarkup);
+    paint(topperG, [S.topper, S.topColor, S.topAnim].join(), topperMarkup);
+    const tr = S.train, tk = JSON.stringify([tr.on, tr.eng, tr.c, tr.trim, tr.cars]);
+    paint(railG, tr.on + tr.track, railMarkup);
+    if (trainKey !== tk) {
+      trainKey = tk;
+      buildTrain();
+    }
+    treeScene.style.setProperty('--wt', WT[tr.speed] + 's');
+    drawItems();
+    svg.classList.toggle('still', !S.twinkle);
+    svg.classList.toggle('nosway', !S.sway);
+    updateSnow();
+  }
+
+  const dots = list => list.length ? `<span class="dots">${list.map(c => `<i style="--c:${c}"></i>`).join('')}</span>` : '';
+  function buildPanel() {
+    $('#tray').innerHTML = Object.keys(SHAPES).map(k => `<button type="button" class="st" data-k="shape" data-v="${k}" aria-label="${SHAPES[k].n}"><svg viewBox="-32 -34 64 68" aria-hidden="true"></svg></button>`).join('');
+    $('#swatches').innerHTML = COLORS.map((c, i) => `<button type="button" class="sw" data-k="color" data-v="${i}" aria-label="${c.n}" style="--c:${c.b}"></button>`).join('');
+    $('#sizes').innerHTML = ['Small', 'Medium', 'Big'].map((n, i) => `<button type="button" class="chip size" data-k="size" data-v="${i}"><i style="--d:${8 + i * 6}px"></i>${n}</button>`).join('');
+    $('#trees').innerHTML = Object.keys(TREES).map(k => `<button type="button" class="sw" data-k="tree" data-v="${k}" aria-label="${TREES[k].n}" style="--c:${TREES[k].c[1]}"></button>`).join('');
+    $('#toppers').innerHTML = Object.keys(TOPPERS).map(k => `<button type="button" class="st" data-k="topper" data-v="${k}" aria-label="${TOPPERS[k].n}"><svg viewBox="-32 -34 64 68" aria-hidden="true"></svg></button>`).join('');
+    $('#topSwatches').innerHTML = COLORS.map((c, i) => `<button type="button" class="sw" data-k="topColor" data-v="${i}" aria-label="${c.n}" style="--c:${c.b}"></button>`).join('');
+    $('#topAnims').innerHTML = Object.keys(TOPANIMS).map(k => `<button type="button" class="chip" data-k="topAnim" data-v="${k}">${TOPANIMS[k]}</button>`).join('');
+    $('#lights').innerHTML = Object.keys(LIGHTS).map(k => `<button type="button" class="chip" data-k="lights" data-v="${k}">${dots(LIGHTS[k].c.slice(0, 3))}${LIGHTS[k].n}</button>`).join('');
+    $('#beads').innerHTML = Object.keys(BEADS).map(k => `<button type="button" class="chip" data-k="beads" data-v="${k}">${dots(BEADS[k].c)}${BEADS[k].n}</button>`).join('');
+    $('#objTray').innerHTML = Object.keys(OBJECTS).map(k => `<button type="button" class="st" data-w="o" data-v="${k}" aria-label="${OBJECTS[k].n}"><svg viewBox="-50 -52 100 104" aria-hidden="true">${OBJECTS[k].art}</svg></button>`).join('');
+    $('#wSizes').innerHTML = ['Small', 'Medium', 'Big'].map((n, i) => `<button type="button" class="chip size" data-w="s" data-v="${i}"><i style="--d:${8 + i * 6}px"></i>${n}</button>`).join('');
+    $('#paperSw').innerHTML = COLORS.map((c, i) => `<button type="button" class="sw" data-w="p" data-v="${i}" aria-label="${c.n} paper" style="--c:${c.b}"></button>`).join('');
+    $('#patTray').innerHTML = Object.keys(PATTERNS).map(k => `<button type="button" class="st pat" data-w="pat" data-v="${k}" aria-label="${PATTERNS[k].n}"><svg viewBox="-22 -22 44 44" aria-hidden="true"></svg></button>`).join('');
+    $('#ribSw').innerHTML = COLORS.map((c, i) => `<button type="button" class="sw" data-w="rib" data-v="${i}" aria-label="${c.n} ribbon" style="--c:${c.b}"></button>`).join('');
+    $('#bowTray').innerHTML = Object.keys(BOWS).map(k => `<button type="button" class="st" data-w="bow" data-v="${k}" aria-label="${BOWS[k].n}"><svg viewBox="-32 -34 64 68" aria-hidden="true"></svg></button>`).join('');
+    $('#tagInput').value = W.to;
+    $('#engTray').innerHTML = Object.keys(ENGINES).map(k => `<button type="button" class="st" data-t="eng" data-v="${k}" aria-label="${ENGINES[k].n}"><svg viewBox="-48 -62 99 70" aria-hidden="true"></svg></button>`).join('');
+    $('#engSw').innerHTML = COLORS.map((c, i) => `<button type="button" class="sw" data-t="c" data-v="${i}" aria-label="${c.n} engine" style="--c:${c.b}"></button>`).join('');
+    $('#trimSw').innerHTML = COLORS.map((c, i) => `<button type="button" class="sw" data-t="trim" data-v="${i}" aria-label="${c.n} trim" style="--c:${c.b}"></button>`).join('');
+    $('#carSw').innerHTML = COLORS.map((c, i) => `<button type="button" class="sw" data-k="carColor" data-v="${i}" aria-label="${c.n} carriage" style="--c:${c.b}"></button>`).join('');
+    $('#carTray').innerHTML = Object.keys(CARS).map(k => `<button type="button" class="st" data-t="add" data-v="${k}" aria-label="Add ${CARS[k].n}"><svg viewBox="-38 -60 76 66" aria-hidden="true"></svg></button>`).join('');
+    $('#trackRow').innerHTML = Object.keys(TRACKS).map(k => `<button type="button" class="chip" data-t="track" data-v="${k}">${dots([...new Set([TRACKS[k].rail].concat(TRACKS[k].tie))])}${TRACKS[k].n}</button>`).join('');
+    $('#speedRow').innerHTML = ['Slow', 'Medium', 'Fast'].map((n, i) => `<button type="button" class="chip" data-t="speed" data-v="${i}">${n}</button>`).join('');
+  }
+
+  function sync() {
+    panel.querySelectorAll('button[data-k]').forEach(b => {
+      const k = b.dataset.k, v = b.dataset.v;
+      if (k === 'tab' || k === 'ttab') b.setAttribute('aria-selected', T[k] === v);
+      else if (BOOL.includes(k)) b.setAttribute('aria-checked', !!S[k]);
+      else b.setAttribute('aria-pressed', String(k in T ? T[k] : S[k]) === v);
+      if (k === 'shape') b.firstElementChild.innerHTML = SHAPES[v].d(COLORS[T.color]);
+      if (k === 'topper') b.firstElementChild.innerHTML = TOPPERS[v].s ? SHAPES[TOPPERS[v].s].d(COLORS[S.topColor]) : NONE;
+    });
+    const wm = T.mode === 'presents', tm = T.mode === 'train', tr = S.train;
+    panel.querySelectorAll('button[data-t]').forEach(b => {
+      const k = b.dataset.t, v = b.dataset.v;
+      if (k === 'add') {
+        b.firstElementChild.innerHTML = carArt({ t: v, c: T.carColor });
+        b.disabled = tr.cars.length >= MAXCARS;
+      } else if (k === 'pop') b.disabled = !tr.cars.length;
+      else if (b.getAttribute('role') === 'switch') {
+        b.setAttribute('aria-checked', !!tr[k]);
+        b.disabled = k === 'smoke' && !ENGINES[tr.eng].puff;
+      } else b.setAttribute('aria-pressed', String(tr[k]) === v);
+      if (k === 'eng') b.firstElementChild.innerHTML = ENGINES[v].d(COLORS[tr.c], COLORS[tr.trim]);
+    });
+    panel.querySelectorAll('button[data-w]').forEach(b => {
+      const k = b.dataset.w, v = b.dataset.v;
+      b.setAttribute(k === 'step' ? 'aria-selected' : 'aria-pressed', String(W[k]) === v);
+      if (k === 'pat') b.firstElementChild.innerHTML = `<rect x="-22" y="-22" width="44" height="44" fill="${COLORS[W.p].b}"/>${PATTERNS[v].d(patInk(COLORS[W.p]))}`;
+      if (k === 'bow') b.firstElementChild.innerHTML = v === 'none' ? NONE : `<g transform="scale(1.1)">${BOWS[v].d(COLORS[W.rib])}</g>`;
+    });
+    ['decorate', 'tree', 'top', 'lights', 'scene'].forEach(n => { $('#pane-' + n).hidden = wm || tm || T.tab !== n; });
+    ['gift', 'paper', 'bow'].forEach(n => { $('#wp-' + n).hidden = !wm || W.step !== n; });
+    ['engine', 'cars', 'track'].forEach(n => { $('#tp-' + n).hidden = !tm || T.ttab !== n; });
+    $('#treeTabs').hidden = wm || tm;
+    $('#wrapTabs').hidden = !wm;
+    $('#trainTabs').hidden = !tm;
+    $('#wact').hidden = !wm;
+    $('#tact').hidden = !tm;
+    $('#wrapBtn').hidden = W.wrapped;
+    $('#underBtn').hidden = !W.wrapped;
+    $('#peekBtn').hidden = !W.wrapped;
+    $('#goBtn').textContent = tr.on ? 'Watch it go' : 'Send it round the tree';
+    $('#parkBtn').hidden = !tr.on;
+    treeScene.style.display = wm || tm ? 'none' : '';
+    wrapG.style.display = wm ? '' : 'none';
+    shopG.style.display = tm ? '' : 'none';
+    if (wm) drawWrap();
+    if (tm) drawShop();
+    updateSnow();
+    updateTrain();
+    undoBtn.disabled = wm || !hist.length;
+    $('#resetBtn').disabled = wm || tm;
+    soundBtn.setAttribute('aria-pressed', sound);
+  }
+
+  const pack = () => ({ S, T: { shape: T.shape, color: T.color, size: T.size }, W, sound });
+  function persist() {
+    try { localStorage.setItem(KEY, JSON.stringify(pack())); } catch (e) {}
+    if (!photosDirty) return;
+    try {
+      localStorage.setItem(PKEY, JSON.stringify(P));
+      photosDirty = false;
+    } catch (e) {}
+  }
+  function restore(d) {
+    if (!d || typeof d !== 'object' || !d.S) return;
+    const s = d.S, base = fresh();
+    S = {
+      tree: TREES[s.tree] ? s.tree : base.tree,
+      topper: TOPPERS[s.topper] ? s.topper : base.topper,
+      lights: LIGHTS[s.lights] ? s.lights : base.lights,
+      beads: BEADS[s.beads] ? s.beads : base.beads,
+      scene: SCENES[s.scene] ? s.scene : base.scene,
+      snow: !!s.snow,
+      twinkle: s.twinkle !== false,
+      snowfall: s.snowfall !== false,
+      sway: s.sway !== false,
+      santa: s.santa !== false,
+      topColor: COLORS[s.topColor] ? s.topColor : (TOPPERS[s.topper] && TOPPERS[s.topper].s ? TOPPERS[s.topper].c : base.topColor),
+      topAnim: TOPANIMS[s.topAnim] ? s.topAnim : base.topAnim,
+      items: Array.isArray(s.items)
+        ? s.items.filter(i => i && (i.t === 'parcel' ? okW(i.w) : i.t === 'photo' ? P[i.ph] : SHAPES[i.t] && COLORS[i.c]) && SIZES[i.s] && isFinite(i.x) && isFinite(i.y)).slice(0, MAX).map(i => {
+          const o = { t: i.t, c: i.c || 0, s: i.s, x: +i.x, y: +i.y, r: isFinite(i.r) ? +i.r : 0 };
+          if (i.t === 'parcel') o.w = { o: i.w.o, p: i.w.p, pat: i.w.pat, rib: i.w.rib, bow: i.w.bow, to: String(i.w.to || '').slice(0, 10) };
+          if (i.t === 'photo') o.ph = i.ph;
+          return o;
+        })
+        : base.items,
+      train: okTrain(s.train, base.train)
+    };
+    if (okW(d.W)) W = { o: d.W.o, p: d.W.p, pat: d.W.pat, rib: d.W.rib, bow: d.W.bow, to: String(d.W.to || '').slice(0, 10), s: SIZES[d.W.s] ? d.W.s : 1, wrapped: !!d.W.wrapped, step: 'gift' };
+    const t = d.T || {};
+    if (SHAPES[t.shape]) T.shape = t.shape;
+    if (COLORS[t.color]) T.color = t.color;
+    if (SIZES[t.size]) T.size = t.size;
+    sound = d.sound !== false;
+  }
+
+  function after(save) {
+    draw();
+    sync();
+    if (save !== false) persist();
+  }
+  function remember(snap) {
+    hist.push(snap);
+    if (hist.length > 60) hist.shift();
+  }
+  function change(fn) {
+    remember(JSON.stringify(S));
+    fn();
+    after();
+  }
+
+  let ac = null;
+  const tune = s => s.split(' ').map(n => n.split(':').map(Number));
+  const HALLS = '67:1.5 65:.5 64:1 62:1 60:1 62:1 64:1 60:1 62:.5 64:.5 65:.5 62:.5 64:1.5 62:.5 60:1 59:1 60:2';
+  const BELLS = '64:1 64:1 64:2 64:1 64:1 64:2 64:1 67:1 60:1.5 62:.5 64:4 65:1 65:1 65:1.5 65:.5 65:1 64:1 64:1 64:.5 64:.5';
+  const SONGS = [
+    { bpm: 116, n: tune(`${BELLS} 64:1 62:1 62:1 64:1 62:2 67:2 ${BELLS} 67:1 67:1 65:1 62:1 60:4`) },
+    { bpm: 104, n: tune('67:1.5 69:.5 67:1 64:3 67:1.5 69:.5 67:1 64:3 74:2 74:1 71:3 72:2 72:1 67:3 69:2 69:1 72:1.5 71:.5 69:1 67:1.5 69:.5 67:1 64:3 69:2 69:1 72:1.5 71:.5 69:1 67:1.5 69:.5 67:1 64:3 74:2 74:1 77:1.5 74:.5 71:1 72:3 76:3 72:1 67:1 64:1 67:1.5 65:.5 62:1 60:6') },
+    { bpm: 126, n: tune(`${HALLS} ${HALLS} 62:1.5 64:.5 65:1 62:1 64:1.5 65:.5 67:1 62:1 64:.5 66:.5 67:1 69:.5 71:.5 72:1 71:1 69:1 67:2 67:1.5 65:.5 64:1 62:1 60:1 62:1 64:1 60:1 69:.5 69:.5 69:.5 69:.5 67:1.5 65:.5 64:1 62:1 60:2`) },
+    { bpm: 132, n: tune('62:1 67:1 67:.5 69:.5 67:.5 66:.5 64:1 64:1 64:1 69:1 69:.5 71:.5 69:.5 67:.5 66:1 62:1 62:1 71:1 71:.5 72:.5 71:.5 69:.5 67:1 64:1 62:.5 62:.5 64:1 69:1 66:1 67:3') }
+  ];
+  const mus = { timer: 0, out: null, song: 0, i: 0, t: 0, wanted: false };
+  function tone(f, at, len) {
+    const g = ac.createGain(), soft = ac.createGain();
+    g.gain.setValueAtTime(0.0001, at);
+    g.gain.exponentialRampToValueAtTime(0.05, at + 0.015);
+    g.gain.exponentialRampToValueAtTime(0.0001, at + Math.max(len * 1.5, 0.9));
+    soft.gain.value = 0.22;
+    g.connect(mus.out);
+    soft.connect(g);
+    [[f, g], [f * 2, soft]].forEach(([hz, to]) => {
+      const o = ac.createOscillator();
+      o.type = 'sine';
+      o.frequency.setValueAtTime(hz, at);
+      o.connect(to);
+      o.start(at);
+      o.stop(at + Math.max(len * 1.5, 0.9) + 0.05);
+    });
+  }
+  function musicTick() {
+    while (mus.t < ac.currentTime + 0.6) {
+      const s = SONGS[mus.song], [m, b] = s.n[mus.i], len = b * 60 / s.bpm;
+      if (m) tone(440 * Math.pow(2, (m + 12 - 69) / 12), mus.t, len);
+      mus.t += len;
+      if (++mus.i >= s.n.length) {
+        mus.i = 0;
+        mus.song = (mus.song + 1) % SONGS.length;
+        mus.t += 2.5;
+      }
+    }
+  }
+  function startMusic() {
+    mus.wanted = true;
+    if (!sound || mus.timer || document.hidden) return;
+    try {
+      ac = ac || new (window.AudioContext || window.webkitAudioContext)();
+      if (ac.state === 'suspended') ac.resume();
+      if (!mus.out) {
+        mus.out = ac.createGain();
+        mus.out.connect(ac.destination);
+      }
+      mus.out.gain.cancelScheduledValues(ac.currentTime);
+      mus.out.gain.setTargetAtTime(1, ac.currentTime, 0.3);
+      mus.i = 0;
+      mus.t = ac.currentTime + 0.4;
+      mus.timer = setInterval(musicTick, 150);
+      musicTick();
+    } catch (e) {}
+  }
+  function stopMusic() {
+    clearInterval(mus.timer);
+    mus.timer = 0;
+    if (mus.out) mus.out.gain.setTargetAtTime(0, ac.currentTime, 0.06);
+  }
+  window.addEventListener('pointerdown', startMusic);
+  window.addEventListener('keydown', startMusic);
+  document.addEventListener('visibilitychange', () => {
+    if (document.hidden) stopMusic();
+    else if (mus.wanted) startMusic();
+  });
+  function bell(f, at, vol, len) {
+    [1, 2.76].forEach((m, i) => {
+      const o = ac.createOscillator(), g = ac.createGain();
+      o.type = 'sine';
+      o.frequency.setValueAtTime(f * m, at);
+      g.gain.setValueAtTime(0.0001, at);
+      g.gain.exponentialRampToValueAtTime(vol / (i ? 4 : 1), at + 0.012);
+      g.gain.exponentialRampToValueAtTime(0.0001, at + len / (i ? 2 : 1));
+      o.connect(g);
+      g.connect(ac.destination);
+      o.start(at);
+      o.stop(at + len + 0.05);
+    });
+  }
+  function chime(kind) {
+    if (!sound) return;
+    try {
+      ac = ac || new (window.AudioContext || window.webkitAudioContext)();
+      if (ac.state === 'suspended') ac.resume();
+      const now = ac.currentTime, notes = [523.25, 587.33, 659.25, 783.99, 880, 1046.5];
+      if (kind === 'magic') [0, 2, 3, 5, 3, 5].forEach((n, i) => bell(notes[n], now + i * 0.09, 0.12, 0.7));
+      else if (kind === 'off') bell(261.63, now, 0.14, 0.35);
+      else bell(notes[rand(notes.length)], now, 0.16, 0.8);
+    } catch (e) {}
+  }
+  function hiss(at, len, hz, vol) {
+    const n = Math.ceil(ac.sampleRate * len), buf = ac.createBuffer(1, n, ac.sampleRate), d = buf.getChannelData(0);
+    for (let i = 0; i < n; i++) d[i] = Math.random() * 2 - 1;
+    const src = ac.createBufferSource(), f = ac.createBiquadFilter(), g = ac.createGain();
+    src.buffer = buf;
+    f.type = 'bandpass';
+    f.frequency.value = hz;
+    f.Q.value = 0.9;
+    g.gain.setValueAtTime(0.0001, at);
+    g.gain.exponentialRampToValueAtTime(vol, at + 0.03);
+    g.gain.exponentialRampToValueAtTime(0.0001, at + len);
+    src.connect(f);
+    f.connect(g);
+    g.connect(ac.destination);
+    src.start(at);
+  }
+  function toot(at, len, horn) {
+    const g = ac.createGain(), lp = ac.createBiquadFilter(), vol = horn ? 0.03 : 0.04;
+    lp.type = 'lowpass';
+    lp.frequency.value = horn ? 1300 : 2600;
+    g.gain.setValueAtTime(0.0001, at);
+    g.gain.exponentialRampToValueAtTime(vol, at + 0.05);
+    g.gain.setValueAtTime(vol, at + len - 0.09);
+    g.gain.exponentialRampToValueAtTime(0.0001, at + len);
+    lp.connect(g);
+    g.connect(ac.destination);
+    (horn ? [311.13, 369.99, 466.16] : [587.33, 739.99, 880]).forEach(hz => {
+      const o = ac.createOscillator();
+      o.type = horn ? 'sawtooth' : 'triangle';
+      o.frequency.setValueAtTime(hz * 0.95, at);
+      o.frequency.exponentialRampToValueAtTime(hz, at + 0.09);
+      o.connect(lp);
+      o.start(at);
+      o.stop(at + len + 0.05);
+    });
+    if (!horn) hiss(at, len, 2200, 0.02);
+  }
+  function trainSound(kind, auto) {
+    if (!sound || (auto && (!ac || ac.state !== 'running'))) return;
+    try {
+      ac = ac || new (window.AudioContext || window.webkitAudioContext)();
+      if (ac.state === 'suspended') ac.resume();
+      const horn = !!ENGINES[S.train.eng].horn, k = kind || ['toot', 'toot', 'chuff', 'bell'][rand(4)];
+      let at = ac.currentTime + 0.03;
+      if (k === 'bell') {
+        [0, 0.34, 0.68].forEach(d => bell(1318.51, at + d, 0.07, 0.7));
+        return;
+      }
+      if (k === 'chuff' && !horn) {
+        for (let i = 0; i < 6; i++) hiss(at + i * 0.21, 0.17, 480, 0.09);
+        at += 1.3;
+      }
+      toot(at, 0.24, horn);
+      toot(at + 0.36, 0.75, horn);
+    } catch (e) {}
+  }
+
+  const FLAKES = Array.from({ length: 70 }, () => ({ x: Math.random(), y: Math.random(), r: 0.6 + Math.random() * 1.8, v: 0.035 + Math.random() * 0.06, p: Math.random() * 6.28 }));
+  let raf = 0, last = 0;
+  function paintSnow(dt, now) {
+    const w = cv.width, h = cv.height, u = w / 300;
+    ctx.clearRect(0, 0, w, h);
+    ctx.fillStyle = 'rgba(255,255,255,.85)';
+    ctx.beginPath();
+    for (const f of FLAKES) {
+      f.y += f.v * dt;
+      if (f.y > 1.02) { f.y = -0.02; f.x = Math.random(); }
+      const x = (f.x + Math.sin(now / 1400 + f.p) * 0.012) * w, y = f.y * h, r = f.r * u;
+      ctx.moveTo(x + r, y);
+      ctx.arc(x, y, r, 0, 6.2832);
+    }
+    ctx.fill();
+  }
+  function loop(now) {
+    paintSnow(last ? Math.min((now - last) / 1000, 0.1) : 0, now);
+    last = now;
+    raf = requestAnimationFrame(loop);
+  }
+  function updateSnow() {
+    const on = S.snowfall && S.scene !== 'room' && T.mode === 'tree';
+    cv.hidden = !on;
+    if (on && !calm) {
+      if (!raf) { last = 0; raf = requestAnimationFrame(loop); }
+    } else {
+      cancelAnimationFrame(raf);
+      raf = 0;
+      if (on) paintSnow(0, 0);
+    }
+  }
+  function fitSnow() {
+    const r = stage.getBoundingClientRect(), d = Math.min(window.devicePixelRatio || 1, 2);
+    cv.width = Math.max(1, Math.round(r.width * d));
+    cv.height = Math.max(1, Math.round(r.height * d));
+    if (!raf && !cv.hidden) paintSnow(0, 0);
+  }
+
+  function pt(e) {
+    const p = new DOMPoint(e.clientX, e.clientY).matrixTransform(svg.getScreenCTM().inverse());
+    return { x: p.x, y: p.y };
+  }
+  const inArch = p => p.x >= 0 && p.x <= 600 && p.y >= 0 && p.y <= 800 && (p.y >= 300 || Math.hypot(p.x - 300, p.y - 300) <= 300);
+  const tilt = t => STRAIGHT.includes(t) ? 0 : rand(17) - 8;
+  function say(text, hot, up) {
+    clearTimeout(tipTimer);
+    tip.textContent = text;
+    tip.classList.toggle('hot', !!hot);
+    tip.classList.toggle('up', !!up);
+    tip.hidden = false;
+  }
+  function hush() {
+    clearTimeout(tipTimer);
+    tip.hidden = true;
+    tip.classList.remove('hot');
+  }
+
+  svg.addEventListener('pointerdown', e => {
+    if (drag || (e.button && e.button !== 0) || !ask.hidden || !$('#cam').hidden || !$('#keep').hidden) return;
+    if (T.mode === 'train') {
+      const car = e.target.closest('[data-car]');
+      if (car) {
+        change(() => { S.train.cars.splice(+car.dataset.car, 1); });
+        chime('off');
+      }
+      return;
+    }
+    if (T.mode !== 'tree') return;
+    if (e.target.closest('#trainFrontG, #trainBackG')) {
+      trainSound('toot');
+      return;
+    }
+    const p = pt(e);
+    if (!inArch(p)) return;
+    const g = e.target.closest('[data-i]'), before = JSON.stringify(S);
+    let isNew = false;
+    if (g) S.items.push(S.items.splice(+g.dataset.i, 1)[0]);
+    else {
+      if (S.items.length >= MAX) {
+        say('The tree is full. Take something down first.');
+        tipTimer = setTimeout(hush, 2400);
+        return;
+      }
+      S.items.push({ t: T.shape, c: T.color, s: T.size, x: p.x, y: p.y, r: tilt(T.shape) });
+      isNew = true;
+      chime('on');
+    }
+    const it = S.items[S.items.length - 1];
+    drag = { id: e.pointerId, before, isNew, moved: false, off: false, dx: it.x - p.x, dy: it.y - p.y, sx: e.clientX, sy: e.clientY, it };
+    try { svg.setPointerCapture(e.pointerId); } catch (err) {}
+    drawItems();
+    e.preventDefault();
+  });
+  svg.addEventListener('pointermove', e => {
+    if (!drag || e.pointerId !== drag.id) return;
+    if (!drag.moved && Math.hypot(e.clientX - drag.sx, e.clientY - drag.sy) < 5) return;
+    drag.moved = true;
+    const p = pt(e), it = drag.it;
+    it.x = p.x + drag.dx;
+    it.y = p.y + drag.dy;
+    drag.off = !inArch(p);
+    say(drag.off ? 'Let go to take it down' : 'Drag it off the picture to take it down', drag.off);
+    const g = itemsG.lastElementChild;
+    g.setAttribute('transform', tf(it));
+    g.setAttribute('opacity', drag.off ? 0.4 : 1);
+  });
+  function endDrag(e) {
+    if (!drag || e.pointerId !== drag.id) return;
+    const d = drag;
+    drag = null;
+    hush();
+    if (e.type === 'pointercancel') {
+      S = JSON.parse(d.before);
+      after(false);
+      return;
+    }
+    if (d.off) {
+      S.items.pop();
+      chime('off');
+      if (!d.isNew) remember(d.before);
+    } else {
+      d.it.x = Math.round(Math.min(600, Math.max(0, d.it.x)) * 10) / 10;
+      d.it.y = Math.round(Math.min(800, Math.max(0, d.it.y)) * 10) / 10;
+      if (d.isNew || d.moved) remember(d.before);
+    }
+    after();
+  }
+  svg.addEventListener('pointerup', endDrag);
+  svg.addEventListener('pointercancel', endDrag);
+  svg.addEventListener('contextmenu', e => e.preventDefault());
+
+  function underTree() {
+    if (!W.wrapped) return;
+    if (S.items.length >= MAX) {
+      T.mode = 'tree';
+      sync();
+      say('The tree is full. Take something down first.');
+      tipTimer = setTimeout(hush, 2400);
+      return;
+    }
+    const k = BASE * SIZES[W.s] * PSCALE, low = S.items.filter(i => i.y > 640);
+    const slot = [150, 450, 90, 510, 215, 385, 300].find(x => !low.some(i => Math.abs(i.x - x) < 55));
+    const it = { t: 'parcel', c: 0, s: W.s, x: slot || 80 + rand(440), y: Math.round(770 - OBJECTS[W.o].base * k), r: 0, w: { o: W.o, p: W.p, pat: W.pat, rib: W.rib, bow: W.bow, to: W.to } };
+    W.wrapped = false;
+    W.step = 'gift';
+    W.to = '';
+    $('#tagInput').value = '';
+    T.mode = 'tree';
+    T.tab = 'decorate';
+    change(() => { S.items.push(it); });
+    chime('magic');
+    say('Your present is under the tree. Drag it where you like.', false, true);
+    tipTimer = setTimeout(hush, 3200);
+  }
+  function surpriseWrap() {
+    const keys = o => Object.keys(o);
+    W.o = keys(OBJECTS)[rand(8)];
+    W.p = rand(8);
+    W.rib = (W.p + 1 + rand(7)) % 8;
+    W.pat = keys(PATTERNS)[1 + rand(6)];
+    W.bow = ['classic', 'big', 'rosette', 'curly'][rand(4)];
+    W.wrapped = true;
+    pop('burst');
+    chime('magic');
+    sync();
+    persist();
+  }
+  $('#wrapBtn').addEventListener('click', () => { wrapUp(); sync(); persist(); });
+  $('#peekBtn').addEventListener('click', () => {
+    W.wrapped = false;
+    pop('pop');
+    chime('off');
+    sync();
+    persist();
+  });
+  $('#underBtn').addEventListener('click', underTree);
+  $('#tagInput').addEventListener('input', e => {
+    W.to = e.target.value.slice(0, 10);
+    wrapUp();
+    sync();
+    persist();
+  });
+
+  panel.addEventListener('click', e => {
+    const wb = e.target.closest('button[data-w]');
+    if (wb) {
+      const wk = wb.dataset.w, wv = wb.dataset.v;
+      if (wk === 'step') W.step = wv;
+      else if (wk === 'o') {
+        if (W.o !== wv || W.wrapped) {
+          W.o = wv;
+          W.wrapped = false;
+          pop('pop');
+          chime('on');
+        }
+      } else {
+        W[wk] = typeof W[wk] === 'number' ? +wv : wv;
+        if (wk !== 's') wrapUp();
+      }
+      sync();
+      persist();
+      return;
+    }
+    const tb = e.target.closest('button[data-t]');
+    if (tb) {
+      if (tb.disabled) return;
+      const tk = tb.dataset.t, tv = tb.dataset.v;
+      if (tk === 'add') {
+        if (S.train.cars.length >= MAXCARS) return;
+        carPop = S.train.cars.length;
+        popSeq++;
+        change(() => { S.train.cars.push({ t: tv, c: T.carColor }); });
+        chime('on');
+      } else if (tk === 'pop') {
+        change(() => { S.train.cars.pop(); });
+        chime('off');
+      } else if (tb.getAttribute('role') === 'switch') change(() => { S.train[tk] = !S.train[tk]; });
+      else if (String(S.train[tk]) !== tv) change(() => { S.train[tk] = typeof S.train[tk] === 'number' ? +tv : tv; });
+      return;
+    }
+    const b = e.target.closest('button[data-k]');
+    if (!b || b.disabled) return;
+    const k = b.dataset.k, v = b.dataset.v;
+    if (k in T) {
+      T[k] = typeof T[k] === 'number' ? +v : v;
+      sync();
+      persist();
+    } else if (BOOL.includes(k)) change(() => { S[k] = !S[k]; });
+    else if (String(S[k]) !== v) change(() => { S[k] = typeof S[k] === 'number' ? +v : v; });
+  });
+
+  function inTree(x, y) {
+    return TIERS.some((t, i) => {
+      const lo = i ? TIERS[i - 1].bottom + 14 : t.top + 40;
+      if (y < lo || y > t.bottom - 20) return false;
+      return Math.abs(x - CX) < t.hw * 0.78 * (y - t.top) / (t.bottom - 12 - t.top);
+    });
+  }
+  function surprise() {
+    change(() => {
+      const hang = ['bauble', 'bauble', 'bauble', 'stripe', 'stripe', 'drop', 'star', 'heart', 'bell', 'cane', 'bow', 'flake', 'sweet', 'ginger', 'angel', 'sock'];
+      const pal = [rand(8), rand(8), rand(8)];
+      const items = [];
+      for (let n = 0; n < 1200 && items.length < 19; n++) {
+        const x = 70 + Math.random() * 460, y = 150 + Math.random() * 500;
+        if (!inTree(x, y) || items.some(o => Math.hypot(o.x - x, o.y - y) < 52)) continue;
+        const t = hang[rand(hang.length)];
+        items.push({ t, c: pal[rand(3)], s: rand(2), x: Math.round(x), y: Math.round(y), r: tilt(t) });
+      }
+      const mine = S.items.filter(i => i.t === 'parcel' || i.t === 'photo');
+      if (!mine.some(i => i.t === 'parcel')) [[110, 200], [205, 250], [385, 470]].forEach(([a, b]) => {
+        items.push({ t: 'gift', c: rand(8), s: 1 + rand(2), x: a + rand(b - a), y: 722 + rand(18), r: 0 });
+      });
+      S.items = items.concat(mine);
+      S.lights = ['rainbow', 'warm', 'icy', 'holly'][rand(4)];
+      S.beads = ['none', 'gold', 'red', 'pearl'][rand(4)];
+      S.topper = ['star', 'angel', 'heart', 'flake', 'bow', 'bell'][rand(6)];
+      S.topColor = rand(8);
+      S.topAnim = ['glow', 'sparkle', 'spin', 'twirl', 'rock', 'hop'][rand(6)];
+    });
+    chime('magic');
+  }
+
+  undoBtn.addEventListener('click', () => {
+    if (!hist.length) return;
+    S = JSON.parse(hist.pop());
+    after();
+  });
+  function surpriseTrain() {
+    const kinds = Object.keys(CARS), n = 2 + rand(3);
+    change(() => {
+      const tr = S.train;
+      tr.eng = Object.keys(ENGINES)[rand(3)];
+      tr.c = rand(8);
+      tr.trim = (tr.c + 1 + rand(7)) % 8;
+      tr.cars = Array.from({ length: n }, () => ({ t: kinds[rand(kinds.length)], c: rand(8) }));
+      tr.track = Object.keys(TRACKS)[rand(4)];
+    });
+    chime('magic');
+  }
+  $('#goBtn').addEventListener('click', () => {
+    T.mode = 'tree';
+    trainA = calm ? 0.35 : 4.9;
+    if (S.train.on) {
+      placeTrain();
+      after(false);
+    } else change(() => { S.train.on = true; });
+    trainSound('toot');
+    say('All aboard! Tap the train to hear it toot.', false, true);
+    tipTimer = setTimeout(hush, 3400);
+  });
+  $('#parkBtn').addEventListener('click', () => {
+    change(() => { S.train.on = false; });
+    chime('off');
+  });
+  $('#magicBtn').addEventListener('click', () => (T.mode === 'presents' ? surpriseWrap() : T.mode === 'train' ? surpriseTrain() : surprise()));
+  $('#resetBtn').addEventListener('click', () => {
+    ask.hidden = false;
+    $('#askNo').focus();
+  });
+  $('#askNo').addEventListener('click', () => { ask.hidden = true; });
+  $('#askYes').addEventListener('click', () => {
+    ask.hidden = true;
+    change(() => {
+      S.items = [];
+      S.lights = 'off';
+      S.beads = 'none';
+      S.topper = 'none';
+      S.snow = false;
+    });
+    chime('off');
+  });
+  soundBtn.addEventListener('click', () => {
+    sound = !sound;
+    sync();
+    persist();
+    chime('on');
+    if (sound) startMusic();
+    else stopMusic();
+  });
+
+  const cam = $('#cam'), video = $('#camVideo'), camCount = $('#camCount'), camSnap = $('#camSnap'), photoFile = $('#photoFile');
+  let stream = null, counting = 0;
+  function camView(live) {
+    $('#camShot').hidden = !live;
+    camSnap.hidden = !live;
+    $('#camMsg').hidden = live;
+    $('#camPick').hidden = live;
+  }
+  function closeCam() {
+    clearInterval(counting);
+    counting = 0;
+    camCount.hidden = true;
+    camSnap.disabled = false;
+    if (stream) stream.getTracks().forEach(t => t.stop());
+    stream = null;
+    video.srcObject = null;
+    cam.hidden = true;
+  }
+  async function openCam() {
+    try {
+      stream = await navigator.mediaDevices.getUserMedia({ video: { facingMode: 'user', width: { ideal: 720 }, height: { ideal: 720 } }, audio: false });
+      video.srcObject = stream;
+      camView(true);
+      cam.hidden = false;
+      await video.play();
+    } catch (e) {
+      closeCam();
+      camView(false);
+      cam.hidden = false;
+    }
+  }
+  function squareShot(src, w, h, mirror) {
+    const c = document.createElement('canvas'), side = Math.min(w, h), x = c.getContext('2d');
+    c.width = c.height = 240;
+    if (mirror) {
+      x.translate(240, 0);
+      x.scale(-1, 1);
+    }
+    x.drawImage(src, (w - side) / 2, (h - side) / 2, side, side, 0, 0, 240, 240);
+    return c.toDataURL('image/jpeg', 0.82);
+  }
+  function addPhoto(url) {
+    const full = S.items.length >= MAX, many = S.items.filter(i => i.t === 'photo').length >= 12;
+    if (full || many) {
+      say(many ? 'That is a lot of photos. Take one down first.' : 'The tree is full. Take something down first.');
+      tipTimer = setTimeout(hush, 2600);
+      return;
+    }
+    const id = 'p' + Date.now().toString(36) + rand(1000);
+    P[id] = url;
+    photosDirty = true;
+    T.mode = 'tree';
+    change(() => { S.items.push({ t: 'photo', c: 0, s: T.size, x: 240 + rand(120), y: 330 + rand(110), r: rand(17) - 8, ph: id }); });
+    chime('magic');
+    say('Your photo is on the tree. Drag it where you like.', false, true);
+    tipTimer = setTimeout(hush, 3200);
+  }
+  $('#photoBtn').addEventListener('click', openCam);
+  $('#camCancel').addEventListener('click', closeCam);
+  camSnap.addEventListener('click', () => {
+    if (counting || !stream) return;
+    let n = 3;
+    camSnap.disabled = true;
+    camCount.textContent = n;
+    camCount.hidden = false;
+    chime('on');
+    counting = setInterval(() => {
+      n--;
+      if (n > 0) {
+        camCount.textContent = n;
+        chime('on');
+        return;
+      }
+      const url = video.videoWidth ? squareShot(video, video.videoWidth, video.videoHeight, true) : '';
+      closeCam();
+      if (url) addPhoto(url);
+    }, 800);
+  });
+  const keep = $('#keep');
+  const LIVE = '.fly, .bob, #swayG, .halo, .topper, .spark, .bulb, .wheel, .flake';
+  const ARCH = 'M0,300A300,300 0 0 1 600,300V778A22,22 0 0 1 578,800H22A22,22 0 0 1 0,778Z';
+  const ready = window.claude && window.claude.use ? Promise.resolve(window.claude.use('downloads')).catch(() => null) : Promise.resolve(null);
+  function told(text, hot) {
+    say(text, hot, true);
+    tipTimer = setTimeout(hush, 3200);
+  }
+  function takePhotos(shots) {
+    if (shots && typeof shots === 'object') Object.keys(shots).forEach(k => {
+      if (/^p[a-z0-9]+$/.test(k) && /^data:image\/(jpeg|png);base64,[A-Za-z0-9+/=]+$/.test(shots[k])) P[k] = shots[k];
+    });
+  }
+  function snapshot() {
+    const copy = svg.cloneNode(true), a = svg.querySelectorAll(LIVE), b = copy.querySelectorAll(LIVE);
+    a.forEach((el, i) => {
+      const cs = getComputedStyle(el), o = cs.transformOrigin.split(' ').map(parseFloat);
+      if (cs.transform && cs.transform !== 'none') b[i].setAttribute('transform', `translate(${o[0] || 0} ${o[1] || 0}) ${cs.transform} translate(${-o[0] || 0} ${-o[1] || 0})`);
+      if (cs.opacity !== '1') b[i].setAttribute('opacity', cs.opacity);
+    });
+    copy.querySelector('#wrapG').remove();
+    copy.querySelector('#shopG').remove();
+    copy.querySelector('#treeScene').removeAttribute('style');
+    copy.removeAttribute('id');
+    copy.setAttribute('width', 1200);
+    copy.setAttribute('height', 1600);
+    return new XMLSerializer().serializeToString(copy);
+  }
+  function picture() {
+    return new Promise((done, fail) => {
+      const img = new Image();
+      img.onload = () => {
+        try {
+          const c = document.createElement('canvas'), x = c.getContext('2d'), arch = new Path2D(ARCH);
+          c.width = 1320;
+          c.height = 1720;
+          x.fillStyle = '#131739';
+          x.fillRect(0, 0, 1320, 1720);
+          x.setTransform(2, 0, 0, 2, 60, 60);
+          x.save();
+          x.clip(arch);
+          x.drawImage(img, 0, 0, 600, 800);
+          if (!cv.hidden) x.drawImage(cv, 0, 0, 600, 800);
+          x.restore();
+          x.lineWidth = 18;
+          x.strokeStyle = '#2b316a';
+          x.stroke(arch);
+          x.lineWidth = 6;
+          x.strokeStyle = '#f8c64f';
+          x.stroke(arch);
+          c.toBlob(b => (b ? done(b) : fail(new Error('blank'))), 'image/png');
+        } catch (e) { fail(e); }
+      };
+      img.onerror = () => fail(new Error('draw'));
+      img.src = 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(snapshot());
+    });
+  }
+  async function saveFile(name, data, type) {
+    const saver = await Promise.race([ready, new Promise(r => setTimeout(() => r(null), 2500))]);
+    if (saver) {
+      await saver.save({ filename: name, data });
+      return;
+    }
+    const url = URL.createObjectURL(data instanceof Blob ? data : new Blob([data], { type })), a = document.createElement('a');
+    a.href = url;
+    a.download = name;
+    document.body.appendChild(a);
+    a.click();
+    a.remove();
+    setTimeout(() => URL.revokeObjectURL(url), 4000);
+  }
+  async function keepAs(name, make, type) {
+    keep.hidden = true;
+    if (T.mode !== 'tree') {
+      T.mode = 'tree';
+      sync();
+    }
+    try {
+      await saveFile(name, await make(), type);
+      told('Saved. Look in your Downloads folder.');
+    } catch (e) {
+      if (!e || e.code !== 'declined') told('That could not be saved here.', true);
+    }
+  }
+  function importText(text) {
+    let d = null;
+    try { d = JSON.parse(text); } catch (e) {}
+    if (!d || d.app !== 'tree-of-christmas' || !d.saved || !d.saved.S) {
+      told('That file is not a saved tree.', true);
+      return;
+    }
+    const before = JSON.stringify(S), snd = sound;
+    takePhotos(d.photos);
+    restore(d.saved);
+    sound = snd;
+    remember(before);
+    photosDirty = true;
+    T.mode = 'tree';
+    $('#tagInput').value = W.to;
+    after();
+    chime('magic');
+    told('Your saved tree is back.');
+  }
+  const readTree = f => f.text().then(importText, () => importText(''));
+  $('#saveBtn').addEventListener('click', () => {
+    keep.hidden = false;
+    $('#picBtn').focus();
+  });
+  $('#keepNo').addEventListener('click', () => { keep.hidden = true; });
+  $('#picBtn').addEventListener('click', () => keepAs('my-christmas-tree.png', picture, 'image/png'));
+  $('#expBtn').addEventListener('click', () => keepAs('my-christmas-tree.json', () => JSON.stringify({ app: 'tree-of-christmas', version: 1, saved: pack(), photos: P }), 'application/json'));
+  $('#openFile').addEventListener('change', e => {
+    const f = e.target.files && e.target.files[0];
+    e.target.value = '';
+    keep.hidden = true;
+    if (f) readTree(f);
+  });
+  const isPic = f => /^image\//.test(f.type);
+  function fromFile(f) {
+    if (!f) return;
+    if (/\.json$/i.test(f.name) || f.type === 'application/json') {
+      readTree(f);
+      return;
+    }
+    closeCam();
+    const src = URL.createObjectURL(f), img = new Image();
+    img.onload = () => {
+      addPhoto(squareShot(img, img.naturalWidth, img.naturalHeight, false));
+      URL.revokeObjectURL(src);
+    };
+    img.onerror = () => {
+      URL.revokeObjectURL(src);
+      say('That picture could not be opened.', false, true);
+      tipTimer = setTimeout(hush, 2600);
+    };
+    img.src = src;
+  }
+  [photoFile, $('#photoFile2')].forEach(inp => inp.addEventListener('change', () => {
+    const f = inp.files && inp.files[0];
+    inp.value = '';
+    fromFile(f);
+  }));
+  const hasFiles = e => !!e.dataTransfer && Array.from(e.dataTransfer.types || []).includes('Files');
+  window.addEventListener('dragover', e => { if (hasFiles(e)) e.preventDefault(); });
+  window.addEventListener('drop', e => {
+    if (!hasFiles(e)) return;
+    e.preventDefault();
+    const files = Array.from(e.dataTransfer.files || []);
+    fromFile(files.find(isPic) || files[0]);
+  });
+  window.addEventListener('paste', e => {
+    const f = Array.from((e.clipboardData && e.clipboardData.files) || []).find(isPic);
+    if (!f) return;
+    e.preventDefault();
+    fromFile(f);
+  });
+  document.addEventListener('visibilitychange', () => {
+    if (document.hidden && stream) closeCam();
+  });
+
+  function start(data) {
+    if (started) return;
+    started = true;
+    let saved = data && data.saved;
+    if (!saved) {
+      try { saved = JSON.parse(localStorage.getItem(KEY)); } catch (e) {}
+    }
+    let shots = data && data.photos;
+    if (!shots) {
+      try { shots = JSON.parse(localStorage.getItem(PKEY)); } catch (e) {}
+    }
+    takePhotos(shots);
+    restore(saved);
+    const used = new Set(S.items.map(i => i.ph));
+    Object.keys(P).forEach(k => { if (!used.has(k)) delete P[k]; });
+    svg.querySelector('defs').insertAdjacentHTML('beforeend', Object.keys(OBJECTS).map(k => `<clipPath id="cp-${k}">${OBJECTS[k].sil}</clipPath>`).join(''));
+    buildPanel();
+    fitSnow();
+    if (window.ResizeObserver) new ResizeObserver(fitSnow).observe(stage);
+    else window.addEventListener('resize', fitSnow);
+    after(false);
+  }
+
+  const hot = window.claude && window.claude.hot;
+  try {
+    if (hot && hot.snapshot) hot.snapshot(() => ({ saved: pack(), photos: P }));
+  } catch (e) {}
+  if (hot && hot.ready) {
+    hot.ready(start);
+    setTimeout(() => start({}), 1500);
+  } else start((hot && hot.data) || {});
+})();
+</script>
+</body>
+</html>
